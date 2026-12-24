@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro'; import Rounds from '../../components/Rounds.astro'; import Links from '../../components/Links.astro';
+import { funding } from '../../lib/data.js'; import { count, fit, money } from '../../lib/jobs.js';
+export const getStaticPaths = () => funding.sectors.map((s: any) => ({ params: { slug: s.slug }, props: { s } }));
+const { s } = Astro.props; const known = s.rounds.filter((r: any) => r.usd); const usd = known.reduce((n: number, r: any) => n + r.usd, 0);
+const big = [...known].sort((a: any, b: any) => b.usd - a.usd)[0]; const ids = new Set(s.rounds.map((r: any) => r.id));
+const backers = funding.investors.map((i: any) => ({ ...i, n: i.rounds.filter((r: any) => ids.has(r.id)).length })).filter((i: any) => i.n > 1).sort((a: any, b: any) => b.n - a.n).slice(0, 12);
+---
+<Base title={`${s.name} startup funding in India 2026`} description={fit(`${s.name} startups in India raised ${money(usd)} across ${count(known.length, 'disclosed round')} in 2026.`, big && ` Largest: ${big.name}, ${money(big.usd)}.`, ' See every round and top investors.')} crumbs={[['Money', '/money']]}>
+  <section class="wrap page"><h1>{s.name} startup funding in India, 2026</h1><p class="sub">{count(s.rounds.length, 'round')} so far. {money(usd)} raised across the {known.length} that shared an amount.{big && ` The largest was ${big.name} at ${money(big.usd)}.`}</p>
+    <Rounds rounds={s.rounds} /><Links title={`Active ${s.name} investors`} links={backers.map((i: any) => [i.name, `/investors/${i.slug}`])} />
+    <Links title="Other sectors" links={funding.sectors.filter((o: any) => o.slug !== s.slug).map((o: any) => [o.name, `/sectors/${o.slug}`])} /></section>
+</Base>

@@ -5,9 +5,10 @@ import { updated } from '../lib/data.js';
 const { title, description, crumbs = [], noindex = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/(.)\/$/, '$1') || '/';
 const canonical = new URL(path, Astro.site).href;
-const full = path === '/' ? title : `${title} | ${SITE_NAME}`;
-const ld = path === '/' ? { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: canonical }
+const full = path === '/' || title.length > 48 ? title : `${title} | ${SITE_NAME}`;
+const ld = path === '/' ? { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: SITE_NAME, url: canonical }, { '@type': 'Organization', name: SITE_NAME, url: canonical, logo: new URL('/icon.png', Astro.site).href, sameAs: [X_URL] }] }
   : { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...crumbs, [title, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(p, Astro.site).href })) };
+const image = new URL('/share.png', Astro.site).href;
 const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], ['About', '/about']];
 ---
 <!doctype html>
@@ -16,7 +17,7 @@ const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], 
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{full}</title><meta name="description" content={description} /><link rel="canonical" href={canonical} />
   {noindex && <meta name="robots" content="noindex, follow" />}
-  <meta property="og:type" content="website" /><meta property="og:site_name" content={SITE_NAME} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} /><meta name="twitter:card" content="summary" />
+  <meta property="og:type" content="website" /><meta property="og:site_name" content={SITE_NAME} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} /><meta property="og:image" content={image} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content={image} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" /><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600&display=swap" />
   <script type="application/ld+json" is:inline set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
@@ -33,7 +34,7 @@ const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], 
     <div><h2>Jobs by city</h2><ul>{CITIES.map((c) => <li><a href={`/jobs/${c.slug}`}>{c.short}</a></li>)}</ul></div>
     <div><h2>Jobs by role</h2><ul>{ROLES.map((r) => <li><a href={`/jobs/${r.slug}`}>{r.short}</a></li>)}</ul></div>
     <p>Updated {updated}. Details can change, so check the original listing before you apply. The cheques are illustrations, not real bank documents.</p>
-    <div class="site-links"><ul><li><a href="/about">How it works</a></li><li><a href="/contact">Help and contact</a></li><li><a href={X_URL} target="_blank" rel="noopener">@{X_HANDLE} on X</a></li></ul><a class="powered" href={DATA_URL} target="_blank" rel="noopener">Powered by Mindcase</a></div>
+    <div class="site-links"><ul><li><a href="/companies">Jobs by company</a></li><li><a href="/investors">Active investors</a></li><li><a href="/about">How it works</a></li><li><a href="/contact">Help and contact</a></li><li><a href={X_URL} target="_blank" rel="noopener">@{X_HANDLE} on X</a></li></ul><a class="powered" href={DATA_URL} target="_blank" rel="noopener">Powered by Mindcase</a></div>
   </div></footer>
   <script>import '../scripts/count.js';</script>
 </body></html>

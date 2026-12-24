@@ -1,5 +1,5 @@
 export const SITE_NAME = 'Funded & Hiring';
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const ROLES = [
   ['ML and AI engineer', 'AI and ML engineer jobs'], ['GenAI, LLM and agents', 'GenAI and LLM jobs'],
   ['Data scientist', 'Data scientist jobs'], ['Data and analytics', 'Data and analytics jobs'],
@@ -12,3 +12,9 @@ export const CITIES = ['Bengaluru', 'Hyderabad', 'Pune', 'Mumbai', 'Chennai', 'D
 export const X_HANDLE = 'unfiltered_ajit';
 export const X_URL = `https://x.com/${X_HANDLE}`;
 export const DATA_URL = 'https://mindcase.co';
+// City and role together, such as "Data scientist jobs in Pune".
+export const COMBOS = ROLES.flatMap((r) => CITIES.map((c) => ({
+  kind: 'both', role: r.name, city: c.name, name: `${r.short}, ${c.short}`,
+  title: c.name === 'Remote' ? `Remote ${r.short} in India` : `${r.short} in ${c.name}`,
+  slug: c.name === 'Remote' ? `remote-${r.slug}` : `${r.slug}-in-${slug(c.name)}`,
+})));

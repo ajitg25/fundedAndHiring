@@ -1,0 +1,5 @@
+---
+import { site } from '../lib/data.js'; import { money, month } from '../lib/jobs.js';
+const { rounds } = Astro.props; const hiring = new Set(site.cheques.map((c: any) => c.id));
+---
+<ol class="rounds">{rounds.map((r: any) => <li><div><strong>{hiring.has(r.id) ? <a href={`/startups/${r.id}`}>{r.name}</a> : r.name}</strong><span>{[r.stage, r.sector, month(r.month)].filter(Boolean).join(', ')}</span>{hiring.has(r.id) && <b class="funded">Hiring now</b>}</div><b>{r.usd ? money(r.usd) : 'Undisclosed'}</b></li>)}</ol>

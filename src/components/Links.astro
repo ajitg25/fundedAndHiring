@@ -1,0 +1,4 @@
+---
+const { title, links } = Astro.props;
+---
+{links.length > 0 && <nav class="links" aria-label={title}><h2>{title}</h2><ul>{links.map(([name, href]: string[]) => <li><a href={href}>{name}</a></li>)}</ul></nav>}

@@ -20,3 +20,5 @@ export function rank(list) {
 export const search = (jobs, q) => rank(jobs.filter((j) => (!q.role || j.r === q.role) && (!q.city || j.m === q.city)
   && (!q.funded || j.f) && (!q.direct || j.d) && (!q.few || (j.a != null && j.a <= 25))
   && (!q.fresher || ['Internship', 'Entry level'].includes(j.x))));
+// Search result descriptions: add each part only while the text stays under 156 characters.
+export const fit = (first, ...parts) => parts.filter(Boolean).reduce((s, p) => (s.length + p.length <= 156 ? s + p : s), first);

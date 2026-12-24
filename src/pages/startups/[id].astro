@@ -1,10 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro'; import Cheque from '../../components/Cheque.astro'; import Apply from '../../components/Apply.astro';
-import { site } from '../../lib/data.js'; import { count } from '../../lib/jobs.js';
+import { site } from '../../lib/data.js'; import { count, fit } from '../../lib/jobs.js';
 export const getStaticPaths = () => site.cheques.map((c: any) => ({ params: { id: c.id }, props: { c } }));
 const { c } = Astro.props; const others = site.cheques.filter((o: any) => o.id !== c.id && o.sector && o.sector === c.sector).slice(0, 4);
 ---
-<Base title={`${c.name} AI jobs and funding`} description={`${c.share} See the roles, investors and apply links.`} crumbs={[['Startups', '/startups']]}>
+<Base title={`${c.name} AI jobs and funding`} description={fit(c.share, ' See the roles, investors and apply links.', ' Free to browse, no login needed.')} crumbs={[['Startups', '/startups']]}>
   <section class="wrap page detail"><div><h1>{c.name}</h1>{c.about && <p class="about">{c.about}</p>}{c.investors.length > 0 && <p class="about"><b>Investors:</b> {c.investors.join(', ')}</p>}
       <div class="controls">{c.website && <a class="btn line" href={c.website} target="_blank" rel="noopener">Company website</a>}<button class="btn" data-share={c.share}>Share this cheque</button></div></div>
     <Cheque c={c} as="p" /></section>

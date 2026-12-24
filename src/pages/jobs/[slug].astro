@@ -1,13 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro'; import Finder from '../../components/Finder.astro';
-import { jobs } from '../../lib/data.js'; import { CITIES, ROLES } from '../../lib/catalog.js'; import { count, search } from '../../lib/jobs.js';
-export const getStaticPaths = () => [...CITIES, ...ROLES].map((p) => ({ params: { slug: p.slug }, props: { p } }));
-const { p } = Astro.props; const hits = search(jobs, { [p.kind]: p.name });
+import Links from '../../components/Links.astro'; import { combos, jobs, query } from '../../lib/data.js'; import { CITIES, ROLES } from '../../lib/catalog.js'; import { count, fit, search } from '../../lib/jobs.js';
+export const getStaticPaths = () => [...CITIES, ...ROLES, ...combos].map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props; const hits = search(jobs, query(p));
 const top = (k: 'm' | 'r') => Object.entries(hits.reduce((o: any, j: any) => { if (j[k] && j[k] !== 'Other') o[j[k]] = (o[j[k]] ?? 0) + 1; return o; }, {})).sort((a: any, b: any) => b[1] - a[1]).slice(0, 3).map(([n]) => n);
-const list = (p.kind === 'city' ? top('r') : top('m')).join('; ');
+const list = p.kind === 'both' ? '' : (p.kind === 'city' ? top('r') : top('m')).join('; ');
+const near = combos.filter((c: any) => c.slug !== p.slug && (p.kind === 'city' ? c.city === p.name : p.kind === 'role' ? c.role === p.name : c.city === p.city || c.role === p.role)).slice(0, 14);
+const employers = [...new Set(hits.map((j: any) => j.c))].slice(0, 3).join(', ');
 const funded = new Set(hits.filter((j) => j.f).map((j) => j.c)).size; const direct = hits.filter((j) => j.d).length;
 const intro = `${count(hits.length, 'open role')}, ${direct.toLocaleString('en-IN')} with a direct apply link.${funded ? ` ${count(funded, 'recently funded startup')} hiring.` : ''}`;
 ---
-<Base title={p.title} description={`${p.title}: ${intro}${list ? ` Most common: ${list}.` : ''}`} crumbs={[['Jobs', '/jobs']]} noindex={hits.length < 10}>
-  <section class="wrap page"><h1>{p.title}</h1><p class="sub">{intro}{list && ` ${p.kind === 'city' ? 'Most common roles' : 'Most jobs are in'}: ${list}.`}</p><Finder hits={hits} {...{ [p.kind]: p.name }} /></section>
+<Base title={p.title} description={fit(`${p.title}: ${intro}`, p.kind === 'both' && ` Hiring now: ${employers}.`, ' Free to browse, no login needed.')} crumbs={[['Jobs', '/jobs']]} noindex={hits.length < 10}>
+  <section class="wrap page"><h1>{p.title}</h1><p class="sub">{intro}{list && ` ${p.kind === 'city' ? 'Most common roles' : 'Most jobs are in'}: ${list}.`}</p><Finder hits={hits} {...query(p)} /><Links title="Related job searches" links={near.map((c: any) => [c.title, `/jobs/${c.slug}`])} /></section>
 </Base>

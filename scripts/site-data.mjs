@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dropRepeats } from './rounds.mjs';
 import { directApply } from './apply.mjs';
 import { count, money, month } from '../src/lib/jobs.js';
+import { slug } from '../src/lib/catalog.js';
 import { domainKey, linkedinKey, matchJobs } from './match.mjs';
 
 const read = async (n) => JSON.parse(await readFile(new URL(`../data/${n}.json`, import.meta.url), 'utf8'));
@@ -64,4 +65,13 @@ await writeFile(new URL('site.json', out), JSON.stringify({
     .map((r) => ({ id: r.companyId, name: r.company, sector: sectorName(r.sector), stage: stageName(r.stage), usd: r.amountUsd, month: r.date })),
   investors: [...backers].map(([name, set]) => ({ name, count: set.size })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 15),
 }));
+// Every 2026 round, grouped for the sector and investor pages.
+const brief = (r) => ({ id: r.companyId, name: r.company, sector: sectorName(r.sector), stage: stageName(r.stage), usd: r.amountUsd, month: r.date });
+const group = (keys, least) => {
+  const o = {};
+  for (const r of rawRounds) for (const name of new Set(keys(r))) if (name && slug(name)) (o[slug(name)] ??= { name, slug: slug(name), rounds: [] }).rounds.push(brief(r));
+  return Object.values(o).map((g) => ({ ...g, startups: new Set(g.rounds.map((r) => r.id)).size, rounds: g.rounds.sort((a, b) => b.month.localeCompare(a.month) || (b.usd ?? 0) - (a.usd ?? 0)) }))
+    .filter((g) => g.startups >= least).sort((a, b) => b.startups - a.startups || a.name.localeCompare(b.name));
+};
+await writeFile(new URL('../src/data/funding.json', import.meta.url), JSON.stringify({ sectors: group((r) => [sectorName(r.sector)], 10), investors: group((r) => [...r.leadInvestors, ...r.investors], 5) }));
 console.log({ jobs: jobs.length, cheques: cheques.length });

@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro'; import JobRow from '../../components/JobRow.astro'; import Links from '../../components/Links.astro';
+import { companies } from '../../lib/data.js'; import { CITIES, ROLES } from '../../lib/catalog.js'; import { count, fit } from '../../lib/jobs.js';
+export const getStaticPaths = () => companies.map((c: any) => ({ params: { slug: c.slug }, props: { c } }));
+const { c } = Astro.props; const has = (k: string, n: string) => c.hits.some((j: any) => j[k] === n);
+const cities = CITIES.filter((x) => has('m', x.name)); const roles = ROLES.filter((x) => has('r', x.name)); const direct = c.hits.filter((j: any) => j.d).length;
+const where = cities.slice(0, 3).map((x) => x.short).join(', ');
+---
+<Base title={`${c.name} AI jobs in India`} description={fit(`${count(c.hits.length, 'open AI and data job')} at ${c.name} in India${where && `, including ${where}`}.`, ' Apply on the original listing.', ' Free to browse, no login needed.')} crumbs={[['Companies', '/companies']]}>
+  <section class="wrap page"><h1>{c.name} AI jobs in India</h1><p class="sub">{count(c.hits.length, 'open role')}{direct > 0 && `, ${direct} with a direct apply link`}. {where && `Cities include ${where}.`}</p>
+    <ol class="list">{c.hits.map((j: any) => <JobRow j={j} />)}</ol>
+    <Links title="More jobs like these" links={[...cities, ...roles].map((x) => [x.title, `/jobs/${x.slug}`])} /></section>
+  <script>import '../../scripts/ui.js';</script>
+</Base>

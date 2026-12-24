@@ -1,5 +1,7 @@
 ---
 import { count, money } from '../lib/jobs.js';
+import { slug } from '../lib/catalog.js'; import { funding } from '../lib/data.js';
+const linked = new Set(funding.sectors.map((s: any) => s.slug));
 const { sectors } = Astro.props; const max = sectors[0]?.usd ?? 1;
 ---
-<ul class="sectors">{sectors.map((s: any) => <li><span>{s.sector}</span><i style={`--w:${(s.usd / max) * 100}%`}></i><b>{money(s.usd)}</b><small>{count(s.count, 'round')}</small></li>)}</ul>
+<ul class="sectors">{sectors.map((s: any) => <li><span>{linked.has(slug(s.sector)) ? <a href={`/sectors/${slug(s.sector)}`}>{s.sector}</a> : s.sector}</span><i style={`--w:${(s.usd / max) * 100}%`}></i><b>{money(s.usd)}</b><small>{count(s.count, 'round')}</small></li>)}</ul>
