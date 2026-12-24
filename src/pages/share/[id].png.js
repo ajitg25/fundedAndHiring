@@ -1,4 +1,5 @@
 // The picture shown when a startup's link is shared.
+import { readFileSync } from 'node:fs';
 import { Resvg } from '@resvg/resvg-js';
 import { site } from '../../lib/data.js';
 import { count, money, month } from '../../lib/jobs.js';
@@ -6,6 +7,7 @@ export const getStaticPaths = () => site.cheques.map((c) => ({ params: { id: c.i
 const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
 const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 const fontFiles = ['bricolage-800', 'bricolage-500', 'caveat-600'].map((f) => `src/assets/fonts/${f}.ttf`);
+const logo = readFileSync('public/favicon.svg', 'utf8').replace(/^<svg[^>]*>|<\/svg>\s*$/g, '');
 export const GET = ({ props: { c } }) => {
   const amount = c.usd ? money(c.usd) : 'Undisclosed'; const box = amount.length * (c.usd ? 38 : 27) + 48;
   const name = cut(c.name, 30); const size = Math.min(88, Math.floor((960 - box) / (name.length * 0.56)));
@@ -21,6 +23,6 @@ export const GET = ({ props: { c } }) => {
 <text x="100" y="432" font-weight="500" font-size="32">${esc(cut([c.stage, c.sector].filter(Boolean).join(', ') || 'Funding round', 26))}</text>
 <text x="1090" y="428" text-anchor="end" font-family="Caveat" font-weight="600" font-size="46">${esc(cut(c.investors[0] ?? 'Investors not listed', 26))}</text>
 <g transform="rotate(-5 560 322)"><rect x="${560 - wide / 2}" y="282" width="${wide}" height="76" rx="8" fill="none" stroke="#c2321f" stroke-width="6"/><text x="560" y="336" text-anchor="middle" font-weight="800" font-size="42" fill="#c2321f">${stamp}</text></g>
-<text x="60" y="578" font-weight="800" font-size="36">Funded &amp; Hiring</text><text x="1144" y="578" text-anchor="end" font-weight="500" font-size="28" fill="#59608a">fundedandhiring.pages.dev</text></svg>`;
+<g transform="translate(60 538) scale(.86)">${logo}</g><text x="130" y="578" font-weight="800" font-size="36">Funded &amp; Hiring</text><text x="1144" y="578" text-anchor="end" font-weight="500" font-size="28" fill="#59608a">fundedandhiring.pages.dev</text></svg>`;
   return new Response(new Resvg(svg, { font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Bricolage Grotesque' } }).render().asPng(), { headers: { 'content-type': 'image/png' } });
 };

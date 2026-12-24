@@ -19,14 +19,14 @@ const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], 
   <title>{full}</title><meta name="description" content={description} /><link rel="canonical" href={canonical} />
   {noindex && <meta name="robots" content="noindex, follow" />}
   <meta property="og:type" content="website" /><meta property="og:site_name" content={SITE_NAME} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} /><meta property="og:image" content={image} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content={image} />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" /><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" /><link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600&display=swap" />
   <script type="application/ld+json" is:inline set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <div class="credit"><a href={DATA_URL} target="_blank" rel="noopener">Powered by <img src="/mindcase-logo.svg" alt="Mindcase" width="91" height="20" /></a><span id="visitors" hidden></span></div>
-  <header class="wrap top"><a class="brand" href="/">{SITE_NAME}</a><nav aria-label="Main">{nav.map(([n, p]) => <a href={p} aria-current={path === p ? 'page' : path.startsWith(`${p}/`) ? 'true' : undefined}>{n}</a>)}</nav></header>
+  <header class="wrap top"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34" />{SITE_NAME}</a><nav aria-label="Main">{nav.map(([n, p]) => <a href={p} aria-current={path === p ? 'page' : path.startsWith(`${p}/`) ? 'true' : undefined}>{n}</a>)}</nav></header>
   <main id="main">
     {crumbs.length > 0 && <nav class="wrap crumbs" aria-label="Breadcrumb">{crumbs.map(([n, p]: string[]) => <a href={p}>{n}</a>)}<span>{title}</span></nav>}
     <slot />
