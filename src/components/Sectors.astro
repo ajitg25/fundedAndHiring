@@ -1,0 +1,5 @@
+---
+import { count, money } from '../lib/jobs.js';
+const { sectors } = Astro.props; const max = sectors[0]?.usd ?? 1;
+---
+<ul class="sectors">{sectors.map((s: any) => <li><span>{s.sector}</span><i style={`--w:${(s.usd / max) * 100}%`}></i><b>{money(s.usd)}</b><small>{count(s.count, 'round')}</small></li>)}</ul>

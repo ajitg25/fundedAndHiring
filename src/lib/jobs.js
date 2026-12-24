@@ -1,0 +1,22 @@
+// Shared by the page build and the browser, so both rank and describe jobs the same way.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const month = (m) => (m ? `${MONTHS[+m.slice(5, 7) - 1] ?? ''} ${m.slice(0, 4)}`.trim() : '');
+export const money = (n) => (n >= 1e9 ? `$${+(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `$${+(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`);
+export const count = (n, word) => `${n.toLocaleString('en-IN')} ${word}${n === 1 ? '' : 's'}`;
+export const applicants = (n) => (n <= 25 ? '25 or fewer applicants' : `${n} applicants`);
+export const posted = (d) => `Posted ${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]}`;
+export const raised = (f) => (f.usd ? `Raised ${money(f.usd)}, ${month(f.month)}` : `Funded ${month(f.month)}`);
+
+const age = (d) => Math.max(0, Math.floor((Date.now() - Date.parse(d)) / 864e5));
+const score = (j) => (j.f ? 40 : 0) + Math.max(0, 30 - age(j.p)) + (j.a == null ? 5 : Math.max(0, 30 - j.a / 4));
+
+// Funded startups first. Each company's best job before its second, so nobody fills the list.
+export function rank(list) {
+  const sorted = [...list].sort((a, b) => score(b) - score(a));
+  const seen = new Map(); const turn = new Map();
+  for (const j of sorted) { const n = (seen.get(j.c) ?? 0) + 1; seen.set(j.c, n); turn.set(j, n); }
+  return sorted.sort((a, b) => (a.f ? 0 : 1) - (b.f ? 0 : 1) || turn.get(a) - turn.get(b) || score(b) - score(a));
+}
+export const search = (jobs, q) => rank(jobs.filter((j) => (!q.role || j.r === q.role) && (!q.city || j.m === q.city)
+  && (!q.funded || j.f) && (!q.direct || j.d) && (!q.few || (j.a != null && j.a <= 25))
+  && (!q.fresher || ['Internship', 'Entry level'].includes(j.x))));

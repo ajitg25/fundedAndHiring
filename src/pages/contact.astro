@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro'; import { X_HANDLE, X_URL } from '../lib/catalog.js';
+const faqs = [
+  ['A job link is closed or wrong', 'Try the other link on the same job first. If both fail, send me the job title and company.'],
+  ['My startup is missing or has wrong details', 'Send me your website and LinkedIn page, plus a public link that confirms the correct details.'],
+  ['Can you refer me or check my application?', 'No. We only link to the original job. The company handles every application.'],
+  ['Does it cost anything?', 'No. There is no login and no fee. If anyone asks you to pay for a job listed here, do not pay, and tell me.'],
+];
+---
+<Base title="Help and contact" description={`Report a wrong job or funding detail, add your startup, or ask a question. Message @${X_HANDLE} on X.`}>
+  <section class="wrap page prose"><h1>Help and contact</h1>
+    <p class="big">I'm Ajit, and I run this site. The quickest way to reach me is on X.</p>
+    <div class="controls"><a class="btn" href={X_URL} target="_blank" rel="noopener">Message @{X_HANDLE} on X</a></div>
+    <h2>Common questions</h2>
+    <dl>{faqs.map(([q, a]) => <><dt>{q}</dt><dd>{a}</dd></>)}</dl>
+    <p>Want to know how jobs are matched and ranked? Read <a href="/about">how it works</a>.</p>
+  </section>
+</Base>

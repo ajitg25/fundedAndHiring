@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro'; import { DATA_URL } from '../lib/catalog.js'; import { jobs, site, updated } from '../lib/data.js';
+const n = (v: number) => v.toLocaleString('en-IN');
+---
+<Base title="How it works" description="How we match Indian startup funding with open AI and data jobs, where the data comes from, and what it can miss.">
+  <section class="wrap page prose"><h1>How it works</h1>
+    <p class="big">A startup that just raised money usually needs people. This site puts the two together: who got funded, and which of them have AI jobs open.</p>
+    <h2>From cheque to job</h2>
+    <ol class="steps">
+      <li><strong>We collect the money.</strong> Funding rounds raised by Indian startups, with the amount, stage and investors.</li>
+      <li><strong>We collect the jobs.</strong> {n(jobs.length)} open AI and data roles in India, at startups and product companies.</li>
+      <li><strong>We match them.</strong> A job is tied to a startup only when the LinkedIn page or website is the same. We never match on name alone. Right now that gives {n(site.cheques.length)} funded startups with jobs open.</li>
+      <li><strong>You apply at the source.</strong> We link to the company's careers page when we have it, and to LinkedIn. You never apply through us.</li>
+    </ol>
+    <h2>How jobs are ordered</h2>
+    <p>Startups funded since 2024 come first. After that, newer jobs and jobs with fewer applicants rank higher. We show one job per company before repeating any company. Nobody can pay to move up.</p>
+    <h2>What we can miss</h2>
+    <ul class="dots">
+      <li>Only AI and data jobs are covered, not every opening at a startup.</li>
+      <li>Many listings do not state an experience level, so the Freshers filter misses some.</li>
+      <li>Some rounds never share an amount. Those show as Undisclosed.</li>
+      <li>Jobs close and details change. Always check the original listing. Be careful with Google Forms, and never pay to apply.</li>
+    </ul>
+    <h2>Where the data comes from</h2>
+    <p>Funding and job data is powered by <a href={DATA_URL} target="_blank" rel="noopener">Mindcase</a>. Last updated {updated}.</p>
+    <p>Spotted a mistake? <a href="/contact">Tell us</a> and we will fix it.</p>
+  </section>
+</Base>
