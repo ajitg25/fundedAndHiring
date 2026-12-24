@@ -5,6 +5,15 @@ const read = (n) => JSON.parse(readFileSync(`public/data/${n}.json`, 'utf8'));
 export const jobs = read('jobs');
 export const site = read('site');
 export const funding = JSON.parse(readFileSync('src/data/funding.json', 'utf8'));
+const own = (n) => JSON.parse(readFileSync(`src/data/${n}.json`, 'utf8'));
+export const launch = own('launch').filter((k) => k.list.length >= 8);
+export const buzz = own('buzz');
+const SEASON = { Winter: 0, Spring: 1, Summer: 2, Fall: 3 };
+const order = (b) => { const [s, y] = b.split(' '); return +y * 4 + (SEASON[s] ?? 0); };
+export const yc = own('yc').filter((c) => c.status !== 'Inactive');
+export const batches = Object.values(yc.reduce((o, c) => { (o[c.batch] ??= { name: c.batch, slug: slug(c.batch), list: [] }).list.push(c); return o; }, {})).sort((a, b) => order(b.name) - order(a.name));
+export const ycIndia = yc.filter((c) => c.india).sort((a, b) => (b.jobs?.length ?? 0) - (a.jobs?.length ?? 0) || order(b.batch) - order(a.batch));
+export const day = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 export const query = (p) => (p.kind === 'both' ? { role: p.role, city: p.city } : { [p.kind]: p.name });
 // Only pages with enough real listings are built.
 export const combos = COMBOS.map((p) => ({ ...p, hits: search(jobs, query(p)) })).filter((p) => p.hits.length >= 15);

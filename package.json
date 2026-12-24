@@ -5,6 +5,7 @@
   "scripts": {
     "migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
     "refresh": "node --env-file-if-exists=.env scripts/refresh.mjs",
+    "buzz": "node --env-file-if-exists=.env scripts/buzz.mjs",
     "test": "node --test",
     "dev": "astro dev",
     "build": "astro build",
@@ -13,6 +14,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.5.3",
     "pg": "^8.23.1"
   }

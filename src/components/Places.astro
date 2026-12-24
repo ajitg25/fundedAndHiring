@@ -1,0 +1,5 @@
+---
+const { list, sifted = false } = Astro.props;
+const visits = (n: number) => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : `${Math.round(n / 1e3)}K`);
+---
+<ol class:list={['places', { sifted }]}>{list.map((p: any) => <li data-free={p.cost?.startsWith('Free') ? '' : undefined}><div><a href={p.url} target="_blank" rel="noopener nofollow">{p.name}</a><span>{p.domain}</span></div><span><b>{visits(p.visits)}</b> visits a month</span><span>{p.rating != null && <><b>{p.rating}</b> domain rating</>}</span><span>{p.cost ? <b>{p.cost}</b> : 'Cost not listed'}</span></li>)}</ol>

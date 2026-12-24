@@ -26,7 +26,7 @@ addEventListener('click', (e) => {
   else if (t.matches('#share-cheque, #share-jobs, [data-share]')) send('share');
   else if (t.host && t.host !== location.host) send('open_link');
 });
-addEventListener('change', (e) => { if (e.isTrusted && e.target.closest('#finder')) send('filter'); });
+addEventListener('change', (e) => { if (e.isTrusted && e.target.closest('#finder, .sift')) send('filter'); });
 
 // The public total. It stays hidden if it cannot be loaded.
 fetch('/api/visitors').then((r) => (r.ok ? r.json() : null)).then((d) => {

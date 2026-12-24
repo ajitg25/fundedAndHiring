@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro'; import Sift from '../components/Sift.astro'; import { buzz, day } from '../lib/data.js'; import { count } from '../lib/jobs.js';
+const subs = [...new Set(buzz.posts.map((p: any) => p.sub))];
+---
+<Base title="What Reddit says about work in India" description="Popular Reddit posts on jobs, layoffs, salaries and startups in India, picked from work and founder communities. Links go straight to the discussion.">
+  <section class="wrap page"><h1>What Reddit says about work in India</h1><p class="sub">The most discussed posts from {subs.map((s) => `r/${s}`).join(', ')}. {buzz.updated && `Last updated ${day(buzz.updated)}.`}</p>
+    <div class="controls"><button class="btn" data-share="What Reddit is saying about jobs and startups in India this week.">Share this page</button></div>
+    <Sift label="Search posts" total={buzz.posts.length} word="posts" />
+    <ol class="buzz sifted">{buzz.posts.map((p: any) => <li><div class="votes"><b>{p.up.toLocaleString('en-IN')}</b><span>{p.up === 1 ? 'vote' : 'votes'}</span></div><div><a href={p.url} target="_blank" rel="noopener nofollow ugc">{p.title}</a><span>r/{p.sub}, {count(p.comments, 'comment')}, {day(p.at)}</span></div></li>)}</ol>
+    <p class="more-like">These are people's own posts and opinions. We do not check them. Votes and comments are from when we last looked.</p></section>
+  <script>import '../scripts/ui.js';</script>
+</Base>

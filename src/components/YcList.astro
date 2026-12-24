@@ -1,0 +1,5 @@
+---
+import { count } from '../lib/jobs.js';
+const { list, batch = true } = Astro.props;
+---
+<ul class="yc sifted">{list.map((c: any) => <li><a href={c.url} target="_blank" rel="noopener nofollow">{c.name}</a>{c.about && <p>{c.about}</p>}<span>{[batch && c.batch, c.place, c.field, c.status === 'Acquired' && 'Acquired'].filter(Boolean).join(', ')}</span>{c.jobs && <b class="funded">{count(c.jobs.length, 'AI job')} open in India</b>}</li>)}</ul>

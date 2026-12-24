@@ -2,14 +2,14 @@
 import '../styles/site.css';
 import { SITE_NAME, CITIES, ROLES, DATA_URL, X_HANDLE, X_URL } from '../lib/catalog.js';
 import { updated } from '../lib/data.js';
-const { title, description, crumbs = [], noindex = false } = Astro.props;
+const { title, description, crumbs = [], noindex = false, image: picture = '/share.png' } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/(.)\/$/, '$1') || '/';
 const canonical = new URL(path, Astro.site).href;
 const full = path === '/' || title.length > 48 ? title : `${title} | ${SITE_NAME}`;
 const ld = path === '/' ? { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: SITE_NAME, url: canonical }, { '@type': 'Organization', name: SITE_NAME, url: canonical, logo: new URL('/icon.png', Astro.site).href, sameAs: [X_URL] }] }
   : { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...crumbs, [title, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(p, Astro.site).href })) };
-const image = new URL('/share.png', Astro.site).href;
-const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], ['About', '/about']];
+const image = new URL(picture, Astro.site).href;
+const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], ['YC', '/yc'], ['Launch', '/launch'], ['Buzz', '/buzz'], ['About', '/about']];
 ---
 <!doctype html>
 <html lang="en-IN">
@@ -34,7 +34,7 @@ const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], 
     <div><h2>Jobs by city</h2><ul>{CITIES.map((c) => <li><a href={`/jobs/${c.slug}`}>{c.short}</a></li>)}</ul></div>
     <div><h2>Jobs by role</h2><ul>{ROLES.map((r) => <li><a href={`/jobs/${r.slug}`}>{r.short}</a></li>)}</ul></div>
     <p>Updated {updated}. Details can change, so check the original listing before you apply. The cheques are illustrations, not real bank documents.</p>
-    <div class="site-links"><ul><li><a href="/companies">Jobs by company</a></li><li><a href="/investors">Active investors</a></li><li><a href="/about">How it works</a></li><li><a href="/contact">Help and contact</a></li><li><a href={X_URL} target="_blank" rel="noopener">@{X_HANDLE} on X</a></li></ul><a class="powered" href={DATA_URL} target="_blank" rel="noopener">Powered by Mindcase</a></div>
+    <div class="site-links"><ul><li><a href="/companies">Jobs by company</a></li><li><a href="/investors">Active investors</a></li><li><a href="/yc/india">YC startups in India</a></li><li><a href="/launch">Where to launch</a></li><li><a href="/buzz">Reddit buzz</a></li><li><a href="/about">How it works</a></li><li><a href="/contact">Help and contact</a></li><li><a href={X_URL} target="_blank" rel="noopener">@{X_HANDLE} on X</a></li></ul><a class="powered" href={DATA_URL} target="_blank" rel="noopener">Powered by Mindcase</a></div>
   </div></footer>
   <script>import '../scripts/count.js';</script>
 </body></html>

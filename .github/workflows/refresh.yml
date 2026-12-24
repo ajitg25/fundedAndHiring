@@ -21,6 +21,10 @@ jobs:
       - run: npm run refresh
         env:
           DATA_API_KEY: ${{ secrets.DATA_API_KEY }}
+      - name: Fetch today's Reddit posts
+        run: npm run buzz
+        env:
+          DATA_API_KEY: ${{ secrets.DATA_API_KEY }}
       - run: npm test
       - run: npm run build
       - name: Publish the new data
@@ -30,5 +34,18 @@ jobs:
           git add public/data src/data
           git diff --cached --quiet && exit 0
           git commit -m "Refresh jobs and funding data"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      # A failed run must still remember what it spent, or the limit could be passed.
+      - name: Save the spending record
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git reset -q
+          git add src/data/spend.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Save the spending record"
+          git stash -q -u || true
           git pull --rebase origin main
           git push origin HEAD:main

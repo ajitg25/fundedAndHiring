@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro'; import YcList from '../../components/YcList.astro'; import Apply from '../../components/Apply.astro';
+import { batches, yc, ycIndia } from '../../lib/data.js';
+const n = (v: number) => v.toLocaleString('en-IN'); const most = Math.max(...batches.map((b: any) => b.list.length)); const hiring = yc.filter((c: any) => c.jobs);
+---
+<Base title="Y Combinator startups by batch" description={`Browse ${n(yc.length)} Y Combinator startups from 2020 to today by batch, including ${ycIndia.length} based in India. See what each one does and visit its website.`}>
+  <section class="wrap page"><h1>Y Combinator startups by batch</h1><p class="sub">{n(yc.length)} companies since 2020. {ycIndia.length} of them are based in India.</p>
+    <ol class="batches">{batches.map((b: any) => <li><a href={`/yc/${b.slug}`}>{b.name}</a><i style={`--w:${(b.list.length / most) * 100}%`}></i><b>{b.list.length}</b></li>)}</ol></section>
+  <section class="band"><div class="wrap"><div class="head"><h2>From India</h2><a href="/yc/india">See all {ycIndia.length}</a></div><YcList list={ycIndia.slice(0, 9)} />
+    {hiring.length > 0 && <><h2 class="gap">YC startups with AI jobs open in India</h2><ul class="c-jobs">{hiring.flatMap((c: any) => c.jobs.map((j: any) => <li><div><span class="job-t">{j.title}</span><span class="job-m">{c.name}, {j.city ?? 'India'}</span></div><Apply direct={j.direct} linkedin={j.linkedin} title={j.title} /></li>))}</ul></>}</div></section>
+</Base>

@@ -4,11 +4,14 @@ import { dropRepeats } from './rounds.mjs';
 import { directApply } from './apply.mjs';
 import { count, money, month } from '../src/lib/jobs.js';
 import { slug } from '../src/lib/catalog.js';
+import { directories, ycCompanies } from './extras.mjs';
 import { domainKey, linkedinKey, matchJobs } from './match.mjs';
 
 const read = async (n) => JSON.parse(await readFile(new URL(`../data/${n}.json`, import.meta.url), 'utf8'));
 const [rawJobs, rawStartups, everyRound] = await Promise.all([read('jobs'), read('startups'), read('rounds')]);
-const { kept: rawRounds, dropped, review } = dropRepeats(everyRound);
+const { kept, dropped, review } = dropRepeats(everyRound);
+// The money pages are about 2026. Later rounds only show in the latest list.
+const rawRounds = kept.filter((r) => r.date.startsWith('2026'));
 if (dropped.length) console.log('counted once:', dropped.map((d) => d.join(' = ')).join('; '));
 if (review.length) console.log('check by hand:', review.map((d) => d.join(' / ')).join('; '));
 const ALIASES = { 'artificial intelligence': 'AI', healthcare: 'Health Tech', healthtech: 'Health Tech', 'e-commerce': 'Ecommerce' };
@@ -61,7 +64,7 @@ const disclosed = rawRounds.filter((r) => r.amountUsd);
 await writeFile(new URL('site.json', out), JSON.stringify({
   updated: now, cheques, sectors: Object.values(totals).sort((a, b) => b.usd - a.usd).slice(0, 10),
   totals: { rounds: rawRounds.length, disclosed: disclosed.length, usd: disclosed.reduce((n, r) => n + r.amountUsd, 0) },
-  rounds: [...rawRounds].sort((a, b) => b.date.localeCompare(a.date) || (b.amountUsd ?? 0) - (a.amountUsd ?? 0)).slice(0, 40)
+  rounds: [...kept].sort((a, b) => b.date.localeCompare(a.date) || (b.amountUsd ?? 0) - (a.amountUsd ?? 0)).slice(0, 40)
     .map((r) => ({ id: r.companyId, name: r.company, sector: sectorName(r.sector), stage: stageName(r.stage), usd: r.amountUsd, month: r.date })),
   investors: [...backers].map(([name, set]) => ({ name, count: set.size })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 15),
 }));
@@ -75,3 +78,9 @@ const group = (keys, least) => {
 };
 await writeFile(new URL('../src/data/funding.json', import.meta.url), JSON.stringify({ sectors: group((r) => [sectorName(r.sector)], 10), investors: group((r) => [...r.leadInvestors, ...r.investors], 5) }));
 console.log({ jobs: jobs.length, cheques: cheques.length });
+// Optional datasets: a missing file means today's download failed, so the page keeps its old data.
+const extra = (n) => read(n).catch((e) => { if (e.code === 'ENOENT') return null; throw e; });
+const save = (n, v) => writeFile(new URL(`../src/data/${n}.json`, import.meta.url), JSON.stringify(v));
+const [yc, dirs] = await Promise.all([extra('yc'), extra('directories')]);
+if (yc) await save('yc', ycCompanies(yc, jobs.map((j) => ({ ...j, direct: directApply(j) }))));
+if (dirs) await save('launch', directories(dirs));

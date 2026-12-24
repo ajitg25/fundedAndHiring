@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro'; import Places from '../../components/Places.astro'; import Sift from '../../components/Sift.astro'; import Links from '../../components/Links.astro'; import { launch } from '../../lib/data.js';
+export const getStaticPaths = () => launch.map((k: any) => ({ params: { slug: k.slug }, props: { k } }));
+const { k } = Astro.props; const free = k.list.filter((p: any) => p.cost?.startsWith('Free')).length;
+const title = `${k.name} to submit your product`;
+---
+<Base title={title} description={`${k.list.length} ${k.name.replace(/^[A-Z](?=[a-z])/, (c: string) => c.toLowerCase())} that accept submissions, ${free} with a free option. Compare monthly visits, domain rating and the cost to list.`} crumbs={[['Launch', '/launch']]}>
+  <section class="wrap page"><h1>{title}</h1><p class="sub">Busiest first. {free} have a free option.</p>
+    <div class="controls"><button class="btn" data-share={`${title}: ${k.list.length} sites, ${free} with a free option.`}>Share this list</button></div>
+    <Sift label="Search by name" total={k.list.length} word="sites" tick="Free option only" /><Places list={k.list} sifted />
+    <p class="more-like">Visits and domain ratings are third-party estimates. Check the price on the site before you submit.</p>
+    <Links title="More places to launch" links={launch.filter((o: any) => o !== k).map((o: any) => [o.name, `/launch/${o.slug}`])} /></section>
+  <script>import '../../scripts/ui.js';</script>
+</Base>

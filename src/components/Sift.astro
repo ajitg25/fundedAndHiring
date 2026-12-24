@@ -1,0 +1,5 @@
+---
+const { label, total, word, tick } = Astro.props;
+---
+<div class="sift" data-word={word}><label>{label}<input type="search" autocomplete="off" /></label>{tick && <label class="tick"><input type="checkbox" /><span>{tick}</span></label>}<p role="status">{total.toLocaleString('en-IN')} {word}</p></div>
+<script>import '../scripts/sift.js';</script>

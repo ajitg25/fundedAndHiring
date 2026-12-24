@@ -25,8 +25,8 @@ export async function onRequestPost({ request, env }) {
   if (!hit) return empty(400);
   try {
     const sql = neon(env.COUNTER_DATABASE_URL);
-    await sql`insert into funded_hiring.usage_events (day, visitor, action, country)
-      values ((now() at time zone 'Asia/Kolkata')::date, ${hit.id}, ${hit.action}, ${request.cf?.country ?? null})
+    await sql`insert into funded_hiring.usage_events (day, visitor, action, country, network)
+      values ((now() at time zone 'Asia/Kolkata')::date, ${hit.id}, ${hit.action}, ${request.cf?.country ?? null}, ${request.cf?.asOrganization?.slice(0, 80) ?? null})
       on conflict (day, visitor, action) do nothing`;
     return empty(204);
   } catch (e) {

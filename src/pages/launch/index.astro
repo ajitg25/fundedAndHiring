@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro'; import Places from '../../components/Places.astro'; import { launch } from '../../lib/data.js'; import { slug } from '../../lib/catalog.js';
+const all = launch.reduce((n: number, k: any) => n + k.list.length, 0);
+---
+<Base title="Where to launch your startup" description={`${all} places to submit a startup, SaaS or AI tool, with estimated monthly visits, domain rating and the cost to list. Find the ones worth your time.`}>
+  <section class="wrap page"><h1>Where to launch your startup</h1><p class="sub">{all} sites with a submit page, busiest first. Each name opens that page.</p>
+    {launch.map((k: any) => <section class="kind"><div class="head"><h2>{k.name}</h2><a href={`/launch/${slug(k.name)}`}>See all {k.list.length}</a></div><Places list={k.list.slice(0, 5)} /></section>)}
+    <p class="more-like">Visits and domain ratings are third-party estimates. Check the price on the site before you submit.</p></section>
+</Base>

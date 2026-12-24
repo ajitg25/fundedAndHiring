@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'; import Cheque from '../components/Cheque.astro'; import Apply from '../components/Apply.astro'; import JobRow from '../components/JobRow.astro'; import Sectors from '../components/Sectors.astro';
-import { jobs, site } from '../lib/data.js'; import { rank } from '../lib/jobs.js';
+import { buzz, day, jobs, launch, site, ycIndia } from '../lib/data.js'; import { rank } from '../lib/jobs.js';
 const first = site.cheques[0]; const total = String(site.cheques.length).padStart(3, '0');
 ---
 <Base title="Funded & Hiring: AI jobs at Indian startups that just raised" description={`See which Indian startups raised money and are hiring. ${jobs.length.toLocaleString('en-IN')} AI and data jobs with direct apply links. Free, no login.`}>
@@ -12,6 +12,8 @@ const first = site.cheques[0]; const total = String(site.cheques.length).padStar
   </section>
   <section class="band"><div class="wrap"><div class="head"><h2>Fresh AI jobs</h2><a href="/jobs">See all {jobs.length.toLocaleString('en-IN')} jobs</a></div><ol>{rank(jobs).slice(0, 5).map((j) => <JobRow j={j} />)}</ol></div></section>
   <section class="wrap part"><div class="head"><h2>Where the money is going</h2><a href="/money">See rounds and investors</a></div><Sectors sectors={site.sectors.slice(0, 4)} /></section>
+  <section class="band"><div class="wrap two"><div><div class="head"><h2>What people are saying</h2><a href="/buzz">See all posts</a></div><ol class="rounds">{buzz.posts.slice(0, 4).map((p: any) => <li><div><a href={p.url} target="_blank" rel="noopener nofollow">{p.title}</a><span>r/{p.sub}, {day(p.at)}</span></div><b>{p.comments.toLocaleString('en-IN')} comments</b></li>)}</ol></div>
+    <div><h2>Building something?</h2><p class="about">See where Indian founders are getting into Y Combinator, and find places to launch your own product.</p><ul class="doors"><li><a href="/yc/india">{ycIndia.length} YC startups in India</a></li><li><a href="/launch">{launch.reduce((n: number, k: any) => n + k.list.length, 0)} places to launch</a></li></ul></div></div></section>
   <script type="application/json" id="cheque-data" is:inline set:html={JSON.stringify(site.cheques.map(({ about, website, ...c }: any) => c)).replace(/</g, '\\u003c')} />
   <script>import '../scripts/deck.js';</script>
 </Base>
