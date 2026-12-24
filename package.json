@@ -8,7 +8,8 @@
     "test": "node --test",
     "dev": "astro dev",
     "build": "astro build",
-    "check": "astro check"
+    "check": "astro check",
+    "stats": "node --env-file-if-exists=.env scripts/stats.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
