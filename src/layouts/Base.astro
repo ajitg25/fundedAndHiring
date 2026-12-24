@@ -24,7 +24,7 @@ const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], 
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="credit"><a href={DATA_URL} target="_blank" rel="noopener">Powered by <img src="/mindcase-logo.svg" alt="Mindcase" width="91" height="20" /></a></div>
+  <div class="credit"><a href={DATA_URL} target="_blank" rel="noopener">Powered by <img src="/mindcase-logo.svg" alt="Mindcase" width="91" height="20" /></a><span id="visitors" hidden></span></div>
   <header class="wrap top"><a class="brand" href="/">{SITE_NAME}</a><nav aria-label="Main">{nav.map(([n, p]) => <a href={p} aria-current={path === p ? 'page' : path.startsWith(`${p}/`) ? 'true' : undefined}>{n}</a>)}</nav></header>
   <main id="main">
     {crumbs.length > 0 && <nav class="wrap crumbs" aria-label="Breadcrumb">{crumbs.map(([n, p]: string[]) => <a href={p}>{n}</a>)}<span>{title}</span></nav>}

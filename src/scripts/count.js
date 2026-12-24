@@ -27,3 +27,10 @@ addEventListener('click', (e) => {
   else if (t.host && t.host !== location.host) send('open_link');
 });
 addEventListener('change', (e) => { if (e.isTrusted && e.target.closest('#finder')) send('filter'); });
+
+// The public total. It stays hidden if it cannot be loaded.
+fetch('/api/visitors').then((r) => (r.ok ? r.json() : null)).then((d) => {
+  const el = document.getElementById('visitors');
+  if (!el || !d?.visitors) return;
+  el.textContent = `${d.visitors.toLocaleString('en-IN')} visitor${d.visitors === 1 ? '' : 's'}`; el.hidden = false;
+}).catch(() => {});
