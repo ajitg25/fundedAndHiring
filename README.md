@@ -21,6 +21,8 @@ npm test
 npm run build   # output in dist/
 ```
 
+`npm run refresh` downloads the latest data. A GitHub Action runs it every morning and needs a `DATA_API_KEY` repository secret. If a download looks wrong, the old data stays.
+
 Every push to `main` deploys to Cloudflare Pages (build command `npm run build`, output `dist`).
 
 Funding and job data is powered by [Mindcase](https://mindcase.co). Questions: [@unfiltered_ajit](https://x.com/unfiltered_ajit).

@@ -1,0 +1,34 @@
+name: Daily refresh
+on:
+  schedule:
+    - cron: '17 1 * * *' # 6:47 AM in India
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: refresh
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run refresh
+        env:
+          DATA_API_KEY: ${{ secrets.DATA_API_KEY }}
+      - run: npm test
+      - run: npm run build
+      - name: Publish the new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data src/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh jobs and funding data"
+          git pull --rebase origin main
+          git push origin HEAD:main
