@@ -49,3 +49,6 @@ footer { border-top:1px solid var(--line); padding-block:40px 72px; background:#
 @media (max-width:480px) { .top nav { justify-content:space-between; gap:8px; font-size:clamp(13.5px,4.2vw,16px); white-space:nowrap; overflow-x:auto; } .top nav a[href="/about"] { display:none; } }
 .crumbs a { white-space:nowrap; flex:none; }
 .brand { display:inline-flex; align-items:center; gap:10px; }
+nav .gh { display:inline-flex; align-items:center; gap:6px; }
+@media (max-width:480px) { header.top { position:relative; } .top nav .gh { position:absolute; right:24px; top:20px; } .top nav .gh span { display:none; } }
+.fresh { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:18px; font-size:15px; color:var(--mute); } .fresh::before { content:''; width:9px; height:9px; border-radius:50%; background:#1a7f4b; } .fresh b { color:var(--ink); }

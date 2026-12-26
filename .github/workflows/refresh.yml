@@ -22,6 +22,8 @@ jobs:
         env:
           DATA_API_KEY: ${{ secrets.DATA_API_KEY }}
       - name: Fetch today's Reddit posts
+        # A failed Reddit fetch, such as no credits left, must not block the free jobs and funding update.
+        continue-on-error: true
         run: npm run buzz
         env:
           DATA_API_KEY: ${{ secrets.DATA_API_KEY }}

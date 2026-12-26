@@ -1,5 +1,5 @@
 ---
-import Base from '../layouts/Base.astro'; import { DATA_URL } from '../lib/catalog.js'; import { jobs, site, updated } from '../lib/data.js';
+import Base from '../layouts/Base.astro'; import { DATA_URL, REPO_URL } from '../lib/catalog.js'; import { jobs, site, updated } from '../lib/data.js';
 const n = (v: number) => v.toLocaleString('en-IN');
 ---
 <Base title="How it works" description="How we match Indian startup funding with open AI and data jobs, where the data comes from, and what it can miss.">
@@ -20,6 +20,8 @@ const n = (v: number) => v.toLocaleString('en-IN');
       <li><a href="/launch">Launch</a> lists places to submit a product, ordered by estimated monthly visits. We only include sites with a submit page.</li>
       <li><a href="/buzz">Buzz</a> links to popular Reddit posts from Indian work and startup communities. They are people's opinions, and we do not check them.</li>
     </ul>
+    <h2 id="updates">How the data stays fresh</h2>
+    <p>Once a day, an automated GitHub job downloads the latest jobs and funding data from Mindcase, checks it, rebuilds the site and publishes it. If a download looks wrong, the last good data stays. Last update: {updated}. You can <a href={`${REPO_URL}/actions`} target="_blank" rel="noopener">see every run on GitHub</a>.</p>
     <h2>What we can miss</h2>
     <ul class="dots">
       <li>Only AI and data jobs are covered, not every opening at a startup.</li>

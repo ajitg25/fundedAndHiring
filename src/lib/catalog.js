@@ -12,6 +12,7 @@ export const CITIES = ['Bengaluru', 'Hyderabad', 'Pune', 'Mumbai', 'Chennai', 'D
 export const X_HANDLE = 'unfiltered_ajit';
 export const X_URL = `https://x.com/${X_HANDLE}`;
 export const DATA_URL = 'https://mindcase.co';
+export const REPO_URL = 'https://github.com/ajitg25/fundedAndHiring';
 // City and role together, such as "Data scientist jobs in Pune".
 export const COMBOS = ROLES.flatMap((r) => CITIES.map((c) => ({
   kind: 'both', role: r.name, city: c.name, name: `${r.short}, ${c.short}`,
