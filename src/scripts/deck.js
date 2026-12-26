@@ -1,4 +1,5 @@
 import { count, money, month } from '../lib/jobs.js';
+import { used } from './badge.js';
 import { $, applyLinks, el, share } from './ui.js';
 const cheques = JSON.parse($('#cheque-data').textContent);
 const card = $('.cheque'); let at = 0;
@@ -16,7 +17,7 @@ function draw() {
   }));
 }
 function go(step) {
-  at = (at + step + cheques.length) % cheques.length; draw();
+  at = (at + step + cheques.length) % cheques.length; draw(); used();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
     card.animate([{ transform: `translateX(${step * 36}px) rotate(${step * 1.5}deg)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
 }

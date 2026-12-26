@@ -1,3 +1,5 @@
+import { used, watch } from './badge.js';
+
 // Anonymous usage count. Each action is sent once per browser per day.
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
 if (new URLSearchParams(location.search).has('nocount')) store.set('fh_nocount', '1');
@@ -21,12 +23,12 @@ setTimeout(() => { if (document.visibilityState === 'visible') visit(); }, 5000)
 addEventListener('click', (e) => {
   if (!e.isTrusted) return;
   const t = e.target.closest('a, button'); if (!t) return;
-  // Opening a job is the result the contest badge counts. Page loads never call it.
-  if (t.closest('.apply')) { window.mindcase?.start(); window.mindcase?.finish(); send('open_job'); }
+  if (t.closest('.apply')) send('open_job');
   else if (t.matches('#next, #prev')) send('flip');
   else if (t.matches('#share-cheque, #share-jobs, [data-share]')) send('share');
   else if (t.host && t.host !== location.host) send('open_link');
 });
+watch();
 addEventListener('change', (e) => { if (e.isTrusted && e.target.closest('#finder, .sift')) send('filter'); });
 
 // The public total. It stays hidden if it cannot be loaded.
