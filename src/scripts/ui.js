@@ -12,7 +12,7 @@ export function applyLinks(direct, linkedin, title) {
 export async function share(btn, data) {
   if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share(data); } catch { /* closed */ } return; }
   const old = btn.dataset.label ??= btn.textContent;
-  try { await navigator.clipboard.writeText(`${data.text} ${data.url}`); btn.textContent = 'Copied'; } catch { btn.textContent = 'Could not copy'; }
+  try { await navigator.clipboard.writeText(data.url); btn.textContent = 'Copied'; } catch { btn.textContent = 'Could not copy'; }
   setTimeout(() => { btn.textContent = old; }, 1600);
 }
 for (const b of document.querySelectorAll('[data-share]')) b.addEventListener('click', () => share(b, { text: b.dataset.share, url: location.origin + location.pathname }));
