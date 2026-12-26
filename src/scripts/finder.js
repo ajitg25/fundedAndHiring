@@ -22,10 +22,12 @@ async function find() {
   const hits = search(jobs, q);
   status.textContent = hits.length ? `${count(hits.length, 'job')}, best matches first` : 'No jobs match all of these. Remove a filter or try another city.';
   results.replaceChildren(...hits.slice(0, shown).map(row)); more.hidden = hits.length <= shown;
+  return hits.length;
 }
 form.addEventListener('change', () => {
   shown = STEP; const p = new URLSearchParams(query());
-  history.replaceState(null, '', `/jobs${p.size ? `?${p}` : ''}`); find();
+  history.replaceState(null, '', `/jobs${p.size ? `?${p}` : ''}`);
+  window.mindcase?.start(); find().then((n) => { if (n) window.mindcase?.finish(); });
 });
 form.addEventListener('submit', (e) => e.preventDefault());
 more.addEventListener('click', () => { shown += STEP; find(); });

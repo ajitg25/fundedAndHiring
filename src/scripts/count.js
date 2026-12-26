@@ -21,7 +21,8 @@ setTimeout(() => { if (document.visibilityState === 'visible') visit(); }, 5000)
 addEventListener('click', (e) => {
   if (!e.isTrusted) return;
   const t = e.target.closest('a, button'); if (!t) return;
-  if (t.closest('.apply')) send('open_job');
+  // Opening a job is the result the contest badge counts. Page loads never call it.
+  if (t.closest('.apply')) { window.mindcase?.start(); window.mindcase?.finish(); send('open_job'); }
   else if (t.matches('#next, #prev')) send('flip');
   else if (t.matches('#share-cheque, #share-jobs, [data-share]')) send('share');
   else if (t.host && t.host !== location.host) send('open_link');
