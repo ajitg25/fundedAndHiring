@@ -5,8 +5,8 @@ import { updated } from '../lib/data.js';
 const { title, description, crumbs = [], noindex = false, image: picture = '/share.png' } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/(.)\/$/, '$1') || '/';
 const canonical = new URL(path, Astro.site).href;
-const full = path === '/' || title.length > 48 ? title : `${title} | ${SITE_NAME}`;
-const ld = path === '/' ? { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: SITE_NAME, url: canonical }, { '@type': 'Organization', name: SITE_NAME, url: canonical, logo: new URL('/icon.png', Astro.site).href, sameAs: [X_URL] }] }
+const full = path === '/' || title.length > 47 ? title : `${title} | ${SITE_NAME}`;
+const ld = path === '/' ? { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: SITE_NAME, url: canonical }, { '@type': 'Organization', name: SITE_NAME, url: canonical, description: 'Indian startups that raised money, matched with the AI and data jobs they have open.', logo: new URL('/icon.png', Astro.site).href, sameAs: [X_URL] }] }
   : { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...crumbs, [title, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(p, Astro.site).href })) };
 const image = new URL(picture, Astro.site).href;
 const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], ['YC', '/yc'], ['Launch', '/launch'], ['Buzz', '/buzz'], ['About', '/about']];

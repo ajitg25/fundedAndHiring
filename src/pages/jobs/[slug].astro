@@ -10,6 +10,6 @@ const employers = [...new Set(hits.map((j: any) => j.c))].slice(0, 3).join(', ')
 const funded = new Set(hits.filter((j) => j.f).map((j) => j.c)).size; const direct = hits.filter((j) => j.d).length;
 const intro = `${count(hits.length, 'open role')}, ${direct.toLocaleString('en-IN')} with a direct apply link.${funded ? ` ${count(funded, 'recently funded startup')} hiring.` : ''}`;
 ---
-<Base title={p.title} description={fit(`${p.title}: ${intro}`, p.kind === 'both' && ` Hiring now: ${employers}.`, ' Free to browse, no login needed.')} crumbs={[['Jobs', '/jobs']]} noindex={hits.length < 10}>
+<Base title={p.title} description={fit(`${p.title}: ${intro}`, ` Hiring now: ${employers}.`, ' Free to browse, no login needed.')} crumbs={[['Jobs', '/jobs']]} noindex={hits.length < 10}>
   <section class="wrap page"><h1>{p.title}</h1><p class="sub">{intro}{list && ` ${p.kind === 'city' ? 'Most common roles' : 'Most jobs are in'}: ${list}.`}</p><Finder hits={hits} {...query(p)} /><Links title="Related job searches" links={near.map((c: any) => [c.title, `/jobs/${c.slug}`])} /></section>
 </Base>
