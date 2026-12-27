@@ -1,14 +1,15 @@
 ---
-import Base from '../layouts/Base.astro'; import Cheque from '../components/Cheque.astro'; import Apply from '../components/Apply.astro';
-import { jobs, site } from '../lib/data.js';
+import Base from '../layouts/Base.astro'; import Cheque from '../components/Cheque.astro'; import Apply from '../components/Apply.astro'; import Finder from '../components/Finder.astro';
+import { jobs, site } from '../lib/data.js'; import { rank } from '../lib/jobs.js';
 const first = site.cheques[0]; const total = String(site.cheques.length).padStart(3, '0');
 ---
 <Base home title="Funded & Hiring: AI jobs at Indian startups that just raised" description={`See which Indian startups raised money and are hiring. ${jobs.length.toLocaleString('en-IN')} AI and data jobs with apply links. Free, no login.`}>
-  <section class="wrap hero">
-    <div class="lead"><h1>The cheque cleared. Now they need people.</h1><p>Indian startups that raised money and have AI jobs open right now. Flip through, then apply.</p><p class="fresh"><b>Live job data.</b></p></div>
+  <section class="wrap hero hub">
+    <div class="lead"><h1>The cheque cleared. Now they need people.</h1><p>Indian startups that raised money and have AI jobs open right now. Pick a role or city, or flip through the cheques.</p><p class="fresh"><b>Live job data.</b></p></div>
     <div class="deck"><Cheque c={first} no={`No. 001 of ${total}`} />
       <ul id="cheque-jobs" class="c-jobs">{first.jobs.slice(0, 3).map((j: any) => <li><div><span class="job-t">{j.title}</span><span class="job-m">{j.city ?? 'India'}</span></div><Apply direct={j.direct} linkedin={j.linkedin} title={j.title} /></li>)}</ul>
       <div class="controls"><button id="prev" class="btn line">Previous</button><button id="next" class="btn">Next startup</button><a id="open-startup" class="btn text" href={`/startups/${first.id}`}>Details</a><button id="share-cheque" class="btn text">Share</button></div></div>
+    <div class="find"><Finder hits={rank(jobs)} /></div>
   </section>
   <script type="application/json" id="cheque-data" is:inline set:html={JSON.stringify(site.cheques.map(({ about, website, ...c }: any) => c)).replace(/</g, '\\u003c')} />
   <script>import '../scripts/deck.js';</script>

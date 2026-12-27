@@ -26,7 +26,7 @@ async function find() {
 }
 form.addEventListener('change', () => {
   shown = STEP; const p = new URLSearchParams(query());
-  history.replaceState(null, '', `/jobs${p.size ? `?${p}` : ''}`);
+  history.replaceState(null, '', `${location.pathname}${p.size ? `?${p}` : ''}`);
   window.mindcase?.start(); find().then((n) => { if (n) window.mindcase?.finish(); });
 });
 form.addEventListener('submit', (e) => e.preventDefault());
