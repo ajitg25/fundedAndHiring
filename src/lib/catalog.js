@@ -9,8 +9,6 @@ export const ROLES = [
 ].map(([name, title]) => ({ kind: 'role', name, title: `${title} in India`, short: title, slug: slug(title) }));
 export const CITIES = ['Bengaluru', 'Hyderabad', 'Pune', 'Mumbai', 'Chennai', 'Delhi NCR', 'Kolkata', 'Ahmedabad', 'Kochi', 'Indore', 'Remote']
   .map((name) => ({ kind: 'city', name, short: name, title: name === 'Remote' ? 'Remote AI jobs in India' : `AI jobs in ${name}`, slug: slug(name === 'Remote' ? 'remote-ai-jobs' : `ai-jobs-in-${name}`) }));
-export const X_HANDLE = 'unfiltered_ajit';
-export const X_URL = `https://x.com/${X_HANDLE}`;
 export const DATA_URL = 'https://mindcase.co';
 export const REPO_URL = 'https://github.com/ajitg25/fundedAndHiring';
 // City and role together, such as "Data scientist jobs in Pune".

@@ -28,4 +28,4 @@ npm run build   # output in dist/
 
 Every push to `main` deploys to Cloudflare Pages (build command `npm run build`, output `dist`).
 
-Funding and job data is powered by [Mindcase](https://mindcase.co). Questions: [@unfiltered_ajit](https://x.com/unfiltered_ajit).
+Funding and job data is powered by [Mindcase](https://mindcase.co). Questions: [open an issue](https://github.com/ajitg25/fundedAndHiring/issues).

@@ -1,15 +1,15 @@
 ---
 import '../styles/site.css';
-import { SITE_NAME, CITIES, ROLES, X_HANDLE, X_URL, REPO_URL } from '../lib/catalog.js';
-import { updated, updatedIso } from '../lib/data.js';
+import { SITE_NAME, CITIES, ROLES, REPO_URL } from '../lib/catalog.js';
+import { updatedIso } from '../lib/data.js';
 const { title, description, crumbs = [], noindex = false, home = false, image: picture = '/share.png' } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/(.)\/$/, '$1') || '/';
 const canonical = new URL(path, Astro.site).href;
 const full = path === '/' || title.length > 47 ? title : `${title} | ${SITE_NAME}`;
-const ld = path === '/' ? { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: SITE_NAME, url: canonical }, { '@type': 'Organization', name: SITE_NAME, url: canonical, description: 'Indian startups that raised money, matched with the AI and data jobs they have open.', logo: new URL('/icon.png', Astro.site).href, sameAs: [X_URL] }] }
+const ld = path === '/' ? { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: SITE_NAME, url: canonical }, { '@type': 'Organization', name: SITE_NAME, url: canonical, description: 'Indian startups that raised money, matched with the AI and data jobs they have open.', logo: new URL('/icon.png', Astro.site).href, sameAs: [REPO_URL] }] }
   : { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...crumbs, [title, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(p, Astro.site).href })) };
 const image = new URL(picture, Astro.site).href;
-const author = { '@type': 'Person', name: X_HANDLE, url: X_URL };
+const author = { '@type': 'Organization', name: SITE_NAME, url: new URL('/', Astro.site).href };
 const page = { '@type': 'WebPage', name: title, description, url: canonical, datePublished: '2026-12-24', dateModified: updatedIso, author, publisher: { '@type': 'Organization', name: SITE_NAME, url: new URL('/', Astro.site).href } };
 const { '@context': context, ...node } = ld;
 const schema = { '@context': context, '@graph': [...(node['@graph'] ?? [node]), page] };
@@ -19,7 +19,7 @@ const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], 
 <html lang="en-IN">
 <head>
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="author" content={X_HANDLE} />
+  <meta name="author" content={SITE_NAME} />
   <meta name="google-site-verification" content="whLJiQMuIQBi06f7AM5nnL4PgC8YO_UuMD8Vd2oxiWg" />
   <title>{full}</title><meta name="description" content={description} /><link rel="canonical" href={canonical} />
   {noindex && <meta name="robots" content="noindex, follow" />}
@@ -39,8 +39,8 @@ const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], 
   {!home && <footer><div class="wrap foot">
     <div><h2>Jobs by city</h2><ul>{CITIES.map((c) => <li><a href={`/jobs/${c.slug}`}>{c.short}</a></li>)}</ul></div>
     <div><h2>Jobs by role</h2><ul>{ROLES.map((r) => <li><a href={`/jobs/${r.slug}`}>{r.short}</a></li>)}</ul></div>
-    <p>Made by <a href={X_URL} rel="author">@{X_HANDLE}</a>. Updated <time datetime={updatedIso}>{updated}</time>. Details can change, so check the original listing before you apply. The cheques are illustrations, not real bank documents.</p>
-    <div class="site-links"><ul><li><a href="/companies">Jobs by company</a></li><li><a href="/investors">Active investors</a></li><li><a href="/yc/india">YC startups in India</a></li><li><a href="/launch">Where to launch</a></li><li><a href="/buzz">Reddit buzz</a></li><li><a href="/about">How it works</a></li><li><a href="/contact">Help and contact</a></li><li><a href={X_URL} target="_blank" rel="noopener">@{X_HANDLE} on X</a></li></ul><span id="visitors" hidden></span></div>
+    <p>Details can change, so check the original listing before you apply. The cheques are illustrations, not real bank documents.</p>
+    <div class="site-links"><ul><li><a href="/companies">Jobs by company</a></li><li><a href="/investors">Active investors</a></li><li><a href="/yc/india">YC startups in India</a></li><li><a href="/launch">Where to launch</a></li><li><a href="/buzz">Reddit buzz</a></li><li><a href="/about">How it works</a></li><li><a href="/contact">Help and contact</a></li></ul><span id="visitors" hidden></span></div>
   </div></footer>}
   <script>import '../scripts/count.js';</script>
 </body></html>
