@@ -21,4 +21,5 @@ export const companies = Object.values(jobs.reduce((o, j) => {
   if (j.s || !slug(j.c)) return o;
   (o[slug(j.c)] ??= { name: j.c, slug: slug(j.c), list: [] }).list.push(j); return o;
 }, {})).filter((c) => c.list.length >= 5).map(({ list, ...c }) => ({ ...c, hits: rank(list) })).sort((a, b) => b.hits.length - a.hits.length || a.name.localeCompare(b.name));
+export const updatedIso = new Date(site.updated).toISOString();
 export const updated = new Date(site.updated).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
