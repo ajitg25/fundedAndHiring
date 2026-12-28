@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro'; import Finder from '../../components/Finder.astro';
-import { jobs } from '../../lib/data.js'; import { rank } from '../../lib/jobs.js';
-const n = jobs.length.toLocaleString('en-IN');
+import { everywhere } from '../../lib/data.js'; import { rank } from '../../lib/jobs.js';
+const n = everywhere.length.toLocaleString('en-IN');
 ---
-<Base title="AI and data jobs in India" description={`${n} open AI, ML and data jobs at startups and product companies in India. Filter by city, role and funding, then apply on the company's own page.`}>
-  <section class="wrap page"><h1>AI and data jobs in India</h1><p class="sub">{n} open roles at startups and product companies. Funded startups come first.</p><Finder hits={rank(jobs)} /></section>
+<Base title="AI and data jobs, updated daily" description={`${n} open AI, ML and data jobs at startups and product companies in 9 countries. Filter by location, role and funding, then apply on the company's own page.`}>
+  <section class="wrap page"><h1>AI and data jobs</h1><p class="sub">{n} open roles at startups and product companies. Funded startups come first.</p><Finder hits={rank(everywhere)} /></section>
 </Base>

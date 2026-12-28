@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { COMBOS, slug } from './catalog.js';
-import { rank, search } from './jobs.js';
+import { abroad, rank, search } from './jobs.js';
 const read = (n) => JSON.parse(readFileSync(`public/data/${n}.json`, 'utf8'));
 export const jobs = read('jobs');
+// The home and jobs pages list every country. City, role and company pages are about India only.
+export const everywhere = [...jobs, ...read('global').jobs.map(abroad)];
 export const site = read('site');
 export const funding = JSON.parse(readFileSync('src/data/funding.json', 'utf8'));
 const own = (n) => JSON.parse(readFileSync(`src/data/${n}.json`, 'utf8'));

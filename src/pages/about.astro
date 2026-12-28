@@ -1,5 +1,5 @@
 ---
-import Base from '../layouts/Base.astro'; import { DATA_URL, REPO_URL } from '../lib/catalog.js'; import { jobs, site, updated } from '../lib/data.js';
+import Base from '../layouts/Base.astro'; import { DATA_URL, REPO_URL } from '../lib/catalog.js'; import { everywhere, jobs, site, updated } from '../lib/data.js';
 const n = (v: number) => v.toLocaleString('en-IN');
 ---
 <Base title="How it works" description="How we match Indian startup funding with open AI and data jobs, where the data comes from, and what it can miss.">
@@ -8,7 +8,7 @@ const n = (v: number) => v.toLocaleString('en-IN');
     <h2>From cheque to job</h2>
     <ol class="steps">
       <li><strong>We collect the money.</strong> Funding rounds raised by Indian startups, with the amount, stage and investors.</li>
-      <li><strong>We collect the jobs.</strong> {n(jobs.length)} open AI and data roles in India, at startups and product companies.</li>
+      <li><strong>We collect the jobs.</strong> {n(everywhere.length)} open AI and data roles. India jobs come from LinkedIn. Remote jobs in 8 other countries come from Indeed, have no funding match, and many hire only people who live there.</li>
       <li><strong>We match them.</strong> A job is tied to a startup only when the LinkedIn page or website is the same. We never match on name alone. Right now that gives {n(site.cheques.length)} funded startups with jobs open.</li>
       <li><strong>You apply at the source.</strong> We link to the company's careers page when we have it, and to LinkedIn. You never apply through us.</li>
     </ol>

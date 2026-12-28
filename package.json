@@ -10,7 +10,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "check": "astro check",
-    "stats": "node --env-file-if-exists=.env scripts/stats.mjs"
+    "stats": "node --env-file-if-exists=.env scripts/stats.mjs",
+    "global": "node --env-file-if-exists=.env scripts/global.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

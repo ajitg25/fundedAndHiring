@@ -1,5 +1,5 @@
 ---
-const { direct, linkedin, title } = Astro.props;
+const { direct, linkedin, title, source = 'LinkedIn' } = Astro.props;
 const aria = (t: string) => `${t}: ${title} (opens in a new tab)`;
 ---
-<span class="apply">{direct && <a class="go" href={direct.url} target="_blank" rel="noopener" aria-label={aria(direct.label)}>{direct.label}</a>}<a class={direct ? 'alt' : 'go'} href={linkedin} target="_blank" rel="noopener" aria-label={aria('LinkedIn')}>LinkedIn</a></span>
+<span class="apply">{direct && <a class="go" href={direct.url} target="_blank" rel="noopener" aria-label={aria(direct.label)}>{direct.label}</a>}<a class={direct ? 'alt' : 'go'} href={linkedin} target="_blank" rel="noopener" aria-label={aria(source)}>{source}</a></span>

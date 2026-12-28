@@ -27,6 +27,11 @@ jobs:
         run: npm run buzz
         env:
           DATA_API_KEY: ${{ secrets.DATA_API_KEY }}
+      - name: Fetch remote jobs outside India
+        continue-on-error: true
+        run: npm run global
+        env:
+          DATA_API_KEY: ${{ secrets.DATA_API_KEY }}
       - run: npm test
       - run: npm run build
       - name: Publish the new data
@@ -45,7 +50,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git reset -q
-          git add src/data/spend.json
+          git add src/data/spend.json src/data/global-spend.json
           git diff --cached --quiet && exit 0
           git commit -m "Save the spending record"
           git stash -q -u || true

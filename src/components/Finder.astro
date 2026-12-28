@@ -2,13 +2,17 @@
 import JobRow from './JobRow.astro';
 import { CITIES, ROLES } from '../lib/catalog.js';
 import { count } from '../lib/jobs.js';
-const { hits, role = '', city = '' } = Astro.props;
-const ticks = [['funded', 'Funded since 2024'], ['direct', 'Apply without LinkedIn'], ['few', '25 or fewer applicants'], ['fresher', 'Freshers']];
+import { COUNTRIES } from '../lib/countries.js';
+const { hits, role = '', city: where = '' } = Astro.props;
+// The India remote page is India plus the Remote tick.
+const city = where === 'Remote' ? 'India' : where;
+const countries = ['India', ...Object.values(COUNTRIES)];
+const ticks = [['funded', 'Funded since 2024'], ['direct', 'Direct apply link'], ['few', '25 or fewer applicants'], ['fresher', 'Freshers'], ['remote', 'Remote']];
 ---
 <form id="finder">
   <label>Role<select name="role"><option value="">Any role</option>{ROLES.map((r) => <option value={r.name} selected={r.name === role}>{r.name}</option>)}</select></label>
-  <label>City<select name="city"><option value="">Anywhere in India</option>{CITIES.map((c) => <option value={c.name} selected={c.name === city}>{c.name}</option>)}</select></label>
-  <fieldset><legend>Only show</legend>{ticks.map(([n, t]) => <label class="tick"><input type="checkbox" name={n} value="1" /><span>{t}</span></label>)}</fieldset>
+  <label>Location<select name="city"><option value="">Anywhere</option><optgroup label="Countries">{countries.map((c) => <option value={c} selected={c === city}>{c}</option>)}</optgroup><optgroup label="Cities in India">{CITIES.filter((c) => c.name !== 'Remote').map((c) => <option value={c.name} selected={c.name === city}>{c.name}</option>)}</optgroup></select></label>
+  <fieldset><legend>Only show</legend>{ticks.map(([n, t]) => <label class="tick"><input type="checkbox" name={n} value="1" checked={n === 'remote' && where === 'Remote'} /><span>{t}</span></label>)}</fieldset>
 </form>
 <div class="bar"><p id="status" role="status">{count(hits.length, 'job')}, best matches first</p><button id="share-jobs" class="btn text">Share this list</button></div>
 <ol id="results">{hits.slice(0, 20).map((j: any) => <JobRow j={j} />)}</ol><button id="more" class="btn line" hidden={hits.length <= 20}>Show 20 more</button>

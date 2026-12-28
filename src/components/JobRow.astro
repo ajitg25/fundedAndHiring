@@ -4,5 +4,5 @@ import { applicants, posted, raised } from '../lib/jobs.js';
 const { j } = Astro.props;
 ---
 <li class="row"><div class="row-main"><strong>{j.t}</strong><span class="row-co">{j.s ? <a href={`/startups/${j.s}`}>{j.c}</a> : j.c}, {j.m ?? 'India'}</span>
-  <span class="row-facts">{j.f && <b class="funded">{raised(j.f)}</b>}{j.a != null && <span class={j.a <= 25 ? 'few' : ''}>{applicants(j.a)}</span>}{j.p && <span>{posted(j.p)}</span>}</span></div>
-  <Apply direct={j.d} linkedin={j.u} title={j.t} /></li>
+  <span class="row-facts">{j.f && <b class="funded">{raised(j.f)}</b>}{j.pay && <b class="funded">{j.pay}</b>}{j.a != null && <span class={j.a <= 25 ? 'few' : ''}>{applicants(j.a)}</span>}{j.p && <span>{posted(j.p)}</span>}</span></div>
+  <Apply direct={j.d} linkedin={j.u} title={j.t} source={j.src} /></li>

@@ -5,10 +5,10 @@ export const GET = ({ site }) => {
   const n = (v) => v.toLocaleString('en-IN');
   return new Response([
     '# Funded & Hiring', '',
-    '> Indian startups that raised money, matched with the AI and data jobs they have open. Free, no login.', '',
+    '> AI and data jobs, matched with startups that just raised money where known. Funding data covers India. Free, no login.', '',
     `Data updated ${data.updated.slice(0, 10)}: ${n(jobs.length)} open AI and data jobs, ${n(data.cheques.length)} funded startups hiring. Job and funding data is powered by Mindcase and refreshed daily.`, '',
     '## Pages', '',
-    link('/jobs', 'Jobs', 'AI and data jobs in India, filtered by role and city'),
+    link('/jobs', 'Jobs', 'AI and data jobs in 9 countries, filtered by role and location'),
     link('/startups', 'Startups', 'funded startups hiring now'),
     link('/money', 'Money', 'funding rounds by sector'),
     link('/investors', 'Investors', 'active investors'),

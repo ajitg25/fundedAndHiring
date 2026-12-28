@@ -1,17 +1,20 @@
-import { applicants, count, posted, raised, search } from '../lib/jobs.js';
+import { abroad, applicants, count, posted, raised, search } from '../lib/jobs.js';
 import { $, applyLinks, el, share } from './ui.js';
 const form = $('#finder'); const results = $('#results'); const status = $('#status'); const more = $('#more');
 const STEP = 20; let shown = results.children.length; let all; let run = 0;
-const load = () => (all ??= fetch('/data/jobs.json').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).catch((e) => { all = undefined; throw e; }));
+const get = (name) => fetch(`/data/${name}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+// If the list from other countries fails to load, India still works.
+const load = () => (all ??= Promise.all([get('jobs'), get('global').then((g) => g.jobs.map(abroad)).catch(() => [])]).then((l) => l.flat()).catch((e) => { all = undefined; throw e; }));
 function row(j) {
   const li = el('li', 'row'); const main = el('div', 'row-main'); const company = el('span', 'row-co');
   if (j.s) { const a = el('a', '', j.c); a.href = `/startups/${j.s}`; company.append(a); } else company.append(j.c);
   company.append(`, ${j.m ?? 'India'}`);
   const facts = el('span', 'row-facts');
   if (j.f) facts.append(el('b', 'funded', raised(j.f)));
+  if (j.pay) facts.append(el('b', 'funded', j.pay));
   if (j.a != null) facts.append(el('span', j.a <= 25 ? 'few' : '', applicants(j.a)));
   if (j.p) facts.append(el('span', '', posted(j.p)));
-  main.append(el('strong', '', j.t), company, facts); li.append(main, applyLinks(j.d, j.u, j.t)); return li;
+  main.append(el('strong', '', j.t), company, facts); li.append(main, applyLinks(j.d, j.u, j.t, j.src)); return li;
 }
 const query = () => Object.fromEntries([...new FormData(form)].filter(([, v]) => v));
 async function find() {
@@ -20,7 +23,7 @@ async function find() {
   try { jobs = await load(); } catch { status.textContent = 'Jobs did not load. Check your connection and try again.'; return; }
   if (mine !== run) return;
   const hits = search(jobs, q);
-  status.textContent = hits.length ? `${count(hits.length, 'job')}, best matches first` : 'No jobs match all of these. Remove a filter or try another city.';
+  status.textContent = hits.length ? `${count(hits.length, 'job')}, best matches first` : 'No jobs match all of these. Remove a filter or try another location.';
   results.replaceChildren(...hits.slice(0, shown).map(row)); more.hidden = hits.length <= shown;
   return hits.length;
 }
@@ -31,9 +34,9 @@ form.addEventListener('change', () => {
 });
 form.addEventListener('submit', (e) => e.preventDefault());
 more.addEventListener('click', () => { shown += STEP; find(); });
-$('#share-jobs').addEventListener('click', (e) => share(e.currentTarget, { text: `AI jobs in India: ${status.textContent.split(', best')[0]}.`, url: location.href }));
+$('#share-jobs').addEventListener('click', (e) => share(e.currentTarget, { text: `AI jobs: ${status.textContent.split(', best')[0]}.`, url: location.href }));
 const params = new URLSearchParams(location.search);
 if (params.size) {
-  for (const [k, v] of params) { const f = form.elements[k]; if (f) f.type === 'checkbox' ? (f.checked = true) : (f.value = v); }
+  for (let [k, v] of params) { if (k === 'city' && v === 'Remote') { form.elements.remote.checked = true; v = 'India'; } const f = form.elements[k]; if (f) f.type === 'checkbox' ? (f.checked = true) : (f.value = v); }
   find();
 }
