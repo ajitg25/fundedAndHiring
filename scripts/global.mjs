@@ -3,12 +3,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { apiKey, download } from './refresh.mjs';
 import { COUNTRIES } from '../src/lib/countries.js';
+import { isAI } from '../src/lib/roles.js';
 
 export { COUNTRIES };
 const ROWS = 200; const PRICE = ROWS * 0.00005;
 const LIMIT = Number(process.env.GLOBAL_BUDGET_USD || 5);
 const JOBS_FILE = new URL('../public/data/global.json', import.meta.url); const SPEND_FILE = new URL('../src/data/global-spend.json', import.meta.url);
-const AI = /\b(AI|A\.I\.|ML|MLOps|LLM|GenAI|NLP|machine learning|artificial intelligence|deep learning|data scien\w*|computer vision)\b/i;
 const link = (u) => (/^https:\/\//.test(u ?? '') ? u : null);
 
 // Keeps AI titles with a safe link, one of each job per company, newest first.
@@ -17,7 +17,7 @@ export function tidy(sets) {
   for (const [country, rows] of Object.entries(sets)) for (const r of rows) {
     const t = String(r.jobTitle ?? '').trim(); const c = String(r.companyName ?? '').trim(); const u = link(r.jobUrl);
     const key = `${c}|${t}`.toLowerCase();
-    if (!t || !c || !u || !AI.test(t) || seen.has(key)) continue;
+    if (!t || !c || !u || !isAI(t) || seen.has(key)) continue;
     seen.add(key);
     const a = link(r.applyUrl);
     jobs.push({ t, c, n: country, u, a: a && !/indeed\.com/i.test(new URL(a).host) ? a : null, pay: r.salaryText || null, p: r.posted || null, x: r.experienceLevel || null });

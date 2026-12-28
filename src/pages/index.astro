@@ -2,9 +2,9 @@
 import Base from '../layouts/Base.astro'; import Finder from '../components/Finder.astro';
 import { everywhere } from '../lib/data.js'; import { rank } from '../lib/jobs.js';
 ---
-<Base home title="Funded & Hiring: AI jobs from funded startups and remote teams" description={`${everywhere.length.toLocaleString('en-IN')} AI and data jobs in 9 countries with apply links. See which startups just raised money. Free, no login.`}>
+<Base home title="Funded & Hiring: jobs at startups that just raised money" description={`${everywhere.length.toLocaleString('en-IN')} jobs with apply links: every role at funded Indian startups, plus tech, product and AI jobs. Free, no login.`}>
   <section class="wrap page front">
-    <h1>The cheque cleared. Now they need people.</h1><p class="sub">AI and data jobs from startups and product companies in 9 countries. Funded startups come first.</p><p class="fresh"><b>Live job data.</b></p>
+    <h1>The cheque cleared. Now they need people.</h1><p class="sub">Every role at Indian startups that raised money, plus tech, product and AI jobs at other companies. Funded startups come first.</p><p class="fresh"><b>Live job data.</b></p>
     <Finder hits={rank(everywhere)} />
   </section>
 </Base>

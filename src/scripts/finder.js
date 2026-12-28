@@ -3,8 +3,8 @@ import { $, applyLinks, el, share } from './ui.js';
 const form = $('#finder'); const results = $('#results'); const status = $('#status'); const more = $('#more');
 const STEP = 20; let shown = results.children.length; let all; let run = 0;
 const get = (name) => fetch(`/data/${name}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
-// If the list from other countries fails to load, India still works.
-const load = () => (all ??= Promise.all([get('jobs'), get('global').then((g) => g.jobs.map(abroad)).catch(() => [])]).then((l) => l.flat()).catch((e) => { all = undefined; throw e; }));
+// If one of the longer lists fails to load, the AI jobs in India still work.
+const load = () => (all ??= Promise.all([get('jobs'), get('more').catch(() => []), get('global').then((g) => g.jobs.map(abroad)).catch(() => [])]).then((l) => l.flat()).catch((e) => { all = undefined; throw e; }));
 function row(j) {
   const li = el('li', 'row'); const main = el('div', 'row-main'); const company = el('span', 'row-co');
   if (j.s) { const a = el('a', '', j.c); a.href = `/startups/${j.s}`; company.append(a); } else company.append(j.c);
@@ -34,7 +34,7 @@ form.addEventListener('change', () => {
 });
 form.addEventListener('submit', (e) => e.preventDefault());
 more.addEventListener('click', () => { shown += STEP; find(); });
-$('#share-jobs').addEventListener('click', (e) => share(e.currentTarget, { text: `AI jobs: ${status.textContent.split(', best')[0]}.`, url: location.href }));
+$('#share-jobs').addEventListener('click', (e) => share(e.currentTarget, { text: `Open jobs: ${status.textContent.split(', best')[0]}.`, url: location.href }));
 const params = new URLSearchParams(location.search);
 if (params.size) {
   for (let [k, v] of params) { if (k === 'city' && v === 'Remote') { form.elements.remote.checked = true; v = 'India'; } const f = form.elements[k]; if (f) f.type === 'checkbox' ? (f.checked = true) : (f.value = v); }

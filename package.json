@@ -11,7 +11,10 @@
     "build": "astro build",
     "check": "astro check",
     "stats": "node --env-file-if-exists=.env scripts/stats.mjs",
-    "global": "node --env-file-if-exists=.env scripts/global.mjs"
+    "global": "node --env-file-if-exists=.env scripts/global.mjs",
+    "startup-jobs": "node --env-file-if-exists=.env scripts/startup-jobs.mjs",
+    "tech-jobs": "node --env-file-if-exists=.env scripts/tech-jobs.mjs",
+    "site-data": "node scripts/site-data.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

@@ -6,5 +6,5 @@ const { c, no = '', as: Name = 'h2' } = Astro.props;
   <div class="c-top"><span data-no>{no}</span><span data-date>{month(c.month)}</span></div><p class="c-label">Pay to</p>
   <div class="c-pay"><Name class="c-name" data-name>{c.name}</Name><div class:list={['c-amount', { small: !c.usd }]} data-amount>{c.usd ? money(c.usd) : 'Undisclosed'}</div></div>
   <div class="c-foot"><div><p class="c-label">For</p><p data-memo>{[c.stage, c.sector].filter(Boolean).join(', ') || 'Funding round'}</p></div><div class="c-sign"><p data-signed>{c.investors.slice(0, 2).join(' & ') || 'Investors not listed'}</p><p class="c-label">Backed by</p></div></div>
-  <div class="stamp" data-stamp>{count(c.jobs.length, 'AI job')} open</div>
+  <div class="stamp" data-stamp>{count(c.jobs.length, 'job')} open</div>
 </article>

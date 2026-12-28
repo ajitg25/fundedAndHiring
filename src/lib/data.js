@@ -3,8 +3,10 @@ import { COMBOS, slug } from './catalog.js';
 import { abroad, rank, search } from './jobs.js';
 const read = (n) => JSON.parse(readFileSync(`public/data/${n}.json`, 'utf8'));
 export const jobs = read('jobs');
+// `jobs` is AI jobs in India. `india` adds every other role at funded startups, and tech jobs at other companies.
+export const india = [...jobs, ...read('more')];
 // The home and jobs pages list every country. City, role and company pages are about India only.
-export const everywhere = [...jobs, ...read('global').jobs.map(abroad)];
+export const everywhere = [...india, ...read('global').jobs.map(abroad)];
 export const site = read('site');
 export const funding = JSON.parse(readFileSync('src/data/funding.json', 'utf8'));
 const own = (n) => JSON.parse(readFileSync(`src/data/${n}.json`, 'utf8'));
@@ -16,9 +18,10 @@ export const yc = own('yc').filter((c) => c.status !== 'Inactive');
 export const batches = Object.values(yc.reduce((o, c) => { (o[c.batch] ??= { name: c.batch, slug: slug(c.batch), list: [] }).list.push(c); return o; }, {})).sort((a, b) => order(b.name) - order(a.name));
 export const ycIndia = yc.filter((c) => c.india).sort((a, b) => (b.jobs?.length ?? 0) - (a.jobs?.length ?? 0) || order(b.batch) - order(a.batch));
 export const day = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
-export const query = (p) => (p.kind === 'both' ? { role: p.role, city: p.city } : { [p.kind]: p.name });
+// City pages are called "AI jobs in ...", so they start on the AI and data roles.
+export const query = (p) => (p.kind === 'both' ? { role: p.role, city: p.city } : p.kind === 'city' ? { role: 'AI and data', city: p.name } : { role: p.name });
 // Only pages with enough real listings are built.
-export const combos = COMBOS.map((p) => ({ ...p, hits: search(jobs, query(p)) })).filter((p) => p.hits.length >= 15);
+export const combos = COMBOS.map((p) => ({ ...p, hits: search(india, query(p)) })).filter((p) => p.hits.length >= 15);
 export const companies = Object.values(jobs.reduce((o, j) => {
   if (j.s || !slug(j.c)) return o;
   (o[slug(j.c)] ??= { name: j.c, slug: slug(j.c), list: [] }).list.push(j); return o;

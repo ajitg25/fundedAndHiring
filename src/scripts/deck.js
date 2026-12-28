@@ -9,7 +9,7 @@ function draw() {
   set('date', month(c.month)); set('name', c.name); set('amount', c.usd ? money(c.usd) : 'Undisclosed');
   $('[data-amount]', card).classList.toggle('small', !c.usd);
   set('memo', [c.stage, c.sector].filter(Boolean).join(', ') || 'Funding round');
-  set('signed', c.investors.slice(0, 2).join(' & ') || 'Investors not listed'); set('stamp', `${count(c.jobs.length, 'AI job')} open`);
+  set('signed', c.investors.slice(0, 2).join(' & ') || 'Investors not listed'); set('stamp', `${count(c.jobs.length, 'job')} open`);
   $('#open-startup').href = `/startups/${c.id}`;
   $('#cheque-jobs').replaceChildren(...c.jobs.slice(0, 3).map((j) => {
     const li = el('li'); const text = el('div'); text.append(el('span', 'job-t', j.title), el('span', 'job-m', j.city ?? 'India'));

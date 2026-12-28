@@ -6,6 +6,7 @@ import { count, money, month } from '../src/lib/jobs.js';
 import { slug } from '../src/lib/catalog.js';
 import { directories, ycCompanies } from './extras.mjs';
 import { domainKey, linkedinKey, matchJobs } from './match.mjs';
+import { moreJobs, relabel } from './more-jobs.mjs';
 
 const read = async (n) => JSON.parse(await readFile(new URL(`../data/${n}.json`, import.meta.url), 'utf8'));
 const [rawJobs, rawStartups, everyRound] = await Promise.all([read('jobs'), read('startups'), read('rounds')]);
@@ -28,17 +29,20 @@ const firstOfKind = (j) => {
 const newestFirst = [...rawJobs].sort((a, b) => (b.postedAt ?? '').localeCompare(a.postedAt ?? ''));
 const jobs = matchJobs(
   newestFirst.filter((j) => j.jobUrl && (!j.expiresAt || j.expiresAt > now)).filter(firstOfKind)
-    .map((j) => ({ ...j, linkedin_key: linkedinKey(j.companyUrl), domain_key: domainKey(j.companyWebsite) })),
+    .map((j) => ({ ...j, roleType: relabel(j), linkedin_key: linkedinKey(j.companyUrl), domain_key: domainKey(j.companyWebsite) })),
   startups);
+// Every other role at funded startups, and tech jobs at other companies. See startup-jobs.mjs and tech-jobs.mjs.
+const saved = async (n) => JSON.parse(await readFile(new URL(`../src/data/${n}.json`, import.meta.url), 'utf8')).jobs;
+const more = moreJobs({ free: jobs, startupJobs: await saved('startup-jobs'), techJobs: await saved('tech-jobs'), startups, now });
 const byId = new Map(startups.map((s) => [s.id, s]));
 const open = new Map();
-for (const j of jobs) if (j.startup_id) open.set(j.startup_id, [...(open.get(j.startup_id) ?? []), j]);
+for (const j of [...jobs, ...more]) if (j.startup_id) open.set(j.startup_id, [...(open.get(j.startup_id) ?? []), j]);
 
 const cheques = [...open].map(([id, list]) => {
   const s = byId.get(id);
   return {
     id, name: s.company, sector: sectorName(s.sector), stage: stageName(s.lastRoundStage), about: s.description, website: webUrl(s.website),
-    share: `${s.company} ${s.lastRoundUsd ? `raised ${money(s.lastRoundUsd)}` : 'raised money'} in ${month(s.lastRoundDate)} and has ${count(list.length, 'AI job')} open.`,
+    share: `${s.company} ${s.lastRoundUsd ? `raised ${money(s.lastRoundUsd)}` : 'raised money'} in ${month(s.lastRoundDate)} and has ${count(list.length, 'job')} open.`,
     usd: s.lastRoundUsd, month: s.lastRoundDate, investors: [...new Set([...(s.leadInvestors ?? []), ...(s.allInvestors ?? [])])].slice(0, 8),
     jobs: list.map((j) => ({ title: j.jobTitle, city: j.metro, linkedin: j.jobUrl, direct: directApply(j) })),
   };
@@ -50,16 +54,18 @@ for (const r of rawRounds) {
   if (sector && r.amountUsd) { const t = (totals[sector] ??= { sector, usd: 0, count: 0 }); t.usd += r.amountUsd; t.count += 1; }
   for (const name of new Set([...r.leadInvestors, ...r.investors])) backers.set(name, (backers.get(name) ?? new Set()).add(r.companyId));
 }
-const slim = jobs.map((j) => {
+const slim = (j) => {
   const s = byId.get(j.startup_id);
   return {
     t: j.jobTitle, c: j.companyName, r: j.roleType, m: j.metro, w: j.workplaceType, x: j.experienceLevel,
-    a: j.applicants, p: j.postedAt?.slice(0, 10), u: j.jobUrl, d: directApply(j) ?? undefined, ...(s && { s: s.id, f: { usd: s.lastRoundUsd, month: s.lastRoundDate } }),
+    a: j.applicants, p: j.postedAt?.slice(0, 10), u: j.jobUrl, d: directApply(j) ?? undefined, ...(j.pay && { pay: j.pay }), ...(j.source && { src: j.source }),
+    ...(s && { s: s.id, f: { usd: s.lastRoundUsd, month: s.lastRoundDate } }),
   };
-});
+};
 const out = new URL('../public/data/', import.meta.url);
 await mkdir(out, { recursive: true });
-await writeFile(new URL('jobs.json', out), JSON.stringify(slim));
+await writeFile(new URL('jobs.json', out), JSON.stringify(jobs.map(slim)));
+await writeFile(new URL('more.json', out), JSON.stringify(more.map(slim)));
 const disclosed = rawRounds.filter((r) => r.amountUsd);
 await writeFile(new URL('site.json', out), JSON.stringify({
   updated: now, cheques, sectors: Object.values(totals).sort((a, b) => b.usd - a.usd).slice(0, 10),
@@ -77,7 +83,7 @@ const group = (keys, least) => {
     .filter((g) => g.startups >= least).sort((a, b) => b.startups - a.startups || a.name.localeCompare(b.name));
 };
 await writeFile(new URL('../src/data/funding.json', import.meta.url), JSON.stringify({ sectors: group((r) => [sectorName(r.sector)], 10), investors: group((r) => [...r.leadInvestors, ...r.investors], 5) }));
-console.log({ jobs: jobs.length, cheques: cheques.length });
+console.log({ jobs: jobs.length, more: more.length, cheques: cheques.length });
 // Optional datasets: a missing file means today's download failed, so the page keeps its old data.
 const extra = (n) => read(n).catch((e) => { if (e.code === 'ENOENT') return null; throw e; });
 const save = (n, v) => writeFile(new URL(`../src/data/${n}.json`, import.meta.url), JSON.stringify(v));

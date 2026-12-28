@@ -1,4 +1,4 @@
-// Daily Reddit posts. This is the only paid download, so it has a date window and a hard spending limit.
+// Daily Reddit posts. This download is paid, so it has a date window and a hard spending limit.
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { apiKey, download } from './refresh.mjs';

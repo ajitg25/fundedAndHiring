@@ -1,16 +1,26 @@
+import { groupOf } from './roles.js';
 export const SITE_NAME = 'Funded & Hiring';
 export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Product managers have their own role now. The old name stays in links, only the label changes.
+const LABELS = { 'AI product, consulting and sales': 'AI consulting and sales' };
 export const ROLES = [
   ['ML and AI engineer', 'AI and ML engineer jobs'], ['GenAI, LLM and agents', 'GenAI and LLM jobs'],
   ['Data scientist', 'Data scientist jobs'], ['Data and analytics', 'Data and analytics jobs'],
   ['AI product, consulting and sales', 'AI product and consulting jobs'], ['AI architect', 'AI architect jobs'],
   ['MLOps and AI platform', 'MLOps jobs'], ['Computer vision', 'Computer vision jobs'],
   ['Research and applied scientist', 'AI research scientist jobs'], ['AI training and annotation', 'AI training and annotation jobs'],
-].map(([name, title]) => ({ kind: 'role', name, title: `${title} in India`, short: title, slug: slug(title) }));
+  ['Product management', 'Product manager jobs'], ['Software engineer', 'Software engineer jobs'], ['Frontend and full stack', 'Frontend and full stack jobs'],
+  ['Mobile', 'Mobile developer jobs'], ['DevOps and cloud', 'DevOps and cloud jobs'], ['QA and testing', 'QA and testing jobs'],
+  ['Security', 'Cyber security jobs'], ['Design', 'Design jobs'], ['Hardware and manufacturing', 'Hardware and manufacturing jobs'],
+  // These only come from funded startups, so the titles say so.
+  ['Sales and business development', 'Startup sales jobs'], ['Marketing and growth', 'Startup marketing jobs'], ['Customer success', 'Startup customer success jobs'],
+  ['Operations', 'Startup operations jobs'], ['HR and recruiting', 'Startup HR jobs'], ['Finance and legal', 'Startup finance and legal jobs'], ['Other', 'Other startup jobs'],
+].map(([name, title]) => ({ kind: 'role', name, group: groupOf(name), title: `${title} in India`, short: title, slug: slug(title) }));
 export const CITIES = ['Bengaluru', 'Hyderabad', 'Pune', 'Mumbai', 'Chennai', 'Delhi NCR', 'Kolkata', 'Ahmedabad', 'Kochi', 'Indore', 'Remote']
   .map((name) => ({ kind: 'city', name, short: name, title: name === 'Remote' ? 'Remote AI jobs in India' : `AI jobs in ${name}`, slug: slug(name === 'Remote' ? 'remote-ai-jobs' : `ai-jobs-in-${name}`) }));
 export const DATA_URL = 'https://mindcase.co';
 export const REPO_URL = 'https://github.com/ajitg25/fundedAndHiring';
+export const roleLabel = (name) => LABELS[name] ?? name;
 // City and role together, such as "Data scientist jobs in Pune".
 export const COMBOS = ROLES.flatMap((r) => CITIES.map((c) => ({
   kind: 'both', role: r.name, city: c.name, name: `${r.short}, ${c.short}`,

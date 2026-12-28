@@ -1,6 +1,7 @@
 ---
 import JobRow from './JobRow.astro';
-import { CITIES, ROLES } from '../lib/catalog.js';
+import { CITIES, roleLabel } from '../lib/catalog.js';
+import { GROUPS } from '../lib/roles.js';
 import { count } from '../lib/jobs.js';
 import { COUNTRIES } from '../lib/countries.js';
 const { hits, role = '', city: where = '' } = Astro.props;
@@ -10,7 +11,7 @@ const countries = ['India', ...Object.values(COUNTRIES)];
 const ticks = [['funded', 'Funded since 2024'], ['direct', 'Direct apply link'], ['few', '25 or fewer applicants'], ['fresher', 'Freshers'], ['remote', 'Remote']];
 ---
 <form id="finder">
-  <label>Role<select name="role"><option value="">Any role</option>{ROLES.map((r) => <option value={r.name} selected={r.name === role}>{r.name}</option>)}</select></label>
+  <label>Role<select name="role"><option value="">Any role</option>{GROUPS.map((g) => <optgroup label={g.name}><option value={g.name} selected={g.name === role}>All {g.name.replace(/^[A-Z](?=[a-z])/, (l) => l.toLowerCase())}</option>{g.roles.map((r) => <option value={r} selected={r === role}>{roleLabel(r)}</option>)}</optgroup>)}</select></label>
   <label>Location<select name="city"><option value="">Anywhere</option><optgroup label="Countries">{countries.map((c) => <option value={c} selected={c === city}>{c}</option>)}</optgroup><optgroup label="Cities in India">{CITIES.filter((c) => c.name !== 'Remote').map((c) => <option value={c.name} selected={c.name === city}>{c.name}</option>)}</optgroup></select></label>
   <fieldset><legend>Only show</legend>{ticks.map(([n, t]) => <label class="tick"><input type="checkbox" name={n} value="1" checked={n === 'remote' && where === 'Remote'} /><span>{t}</span></label>)}</fieldset>
 </form>

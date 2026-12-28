@@ -1,10 +1,11 @@
 ---
 import Cheque from './Cheque.astro'; import Apply from './Apply.astro';
 import { site } from '../lib/data.js';
-const first = site.cheques[0]; const total = String(site.cheques.length).padStart(3, '0');
+// The page carries this data inside it, so it only holds the newest startups.
+const deck = site.cheques.slice(0, 60); const first = deck[0]; const total = String(deck.length).padStart(3, '0');
 ---
 <div class="deck"><Cheque c={first} no={`No. 001 of ${total}`} />
   <ul id="cheque-jobs" class="c-jobs">{first.jobs.slice(0, 3).map((j: any) => <li><div><span class="job-t">{j.title}</span><span class="job-m">{j.city ?? 'India'}</span></div><Apply direct={j.direct} linkedin={j.linkedin} title={j.title} /></li>)}</ul>
   <div class="controls"><button id="prev" class="btn line">Previous</button><button id="next" class="btn">Next startup</button><a id="open-startup" class="btn text" href={`/startups/${first.id}`}>Details</a><button id="share-cheque" class="btn text">Share</button></div></div>
-<script type="application/json" id="cheque-data" is:inline set:html={JSON.stringify(site.cheques.map(({ about, website, ...c }: any) => c)).replace(/</g, '\\u003c')} />
+<script type="application/json" id="cheque-data" is:inline set:html={JSON.stringify(deck.map(({ about, website, ...c }: any) => c)).replace(/</g, '\\u003c')} />
 <script>import '../scripts/deck.js';</script>

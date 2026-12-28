@@ -10,7 +10,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +32,19 @@ jobs:
         run: npm run global
         env:
           DATA_API_KEY: ${{ secrets.DATA_API_KEY }}
+      # These two share one spending record, so they run one after the other.
+      - name: Fetch every role at funded startups
+        continue-on-error: true
+        run: npm run startup-jobs
+        env:
+          DATA_API_KEY: ${{ secrets.DATA_API_KEY }}
+      - name: Fetch tech jobs at other companies
+        continue-on-error: true
+        run: npm run tech-jobs
+        env:
+          DATA_API_KEY: ${{ secrets.DATA_API_KEY }}
+      - name: Add the new jobs to the site's data
+        run: npm run site-data
       - run: npm test
       - run: npm run build
       - name: Publish the new data
@@ -50,7 +63,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git reset -q
-          git add src/data/spend.json src/data/global-spend.json
+          git add src/data/spend.json src/data/global-spend.json src/data/jobs-spend.json
           git diff --cached --quiet && exit 0
           git commit -m "Save the spending record"
           git stash -q -u || true

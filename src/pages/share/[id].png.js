@@ -11,7 +11,7 @@ const logo = readFileSync('public/favicon.svg', 'utf8').replace(/^<svg[^>]*>|<\/
 export const GET = ({ props: { c } }) => {
   const amount = c.usd ? money(c.usd) : 'Undisclosed'; const box = amount.length * (c.usd ? 38 : 27) + 48;
   const name = cut(c.name, 30); const size = Math.min(88, Math.floor((960 - box) / (name.length * 0.56)));
-  const stamp = `${count(c.jobs.length, 'AI job').toUpperCase()} OPEN`; const wide = stamp.length * 25 + 56;
+  const stamp = `${count(c.jobs.length, 'job').toUpperCase()} OPEN`; const wide = stamp.length * 25 + 56;
   const rings = (x, y) => Array.from({ length: 26 }, (_, i) => `<circle cx="${x}" cy="${y}" r="${(i + 2) * 22}"/>`).join('');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" font-family="Bricolage Grotesque" fill="#1d2a6b"><defs><clipPath id="p"><rect x="60" y="60" width="1070" height="440" rx="10"/></clipPath></defs>
 <rect width="1200" height="630" fill="#f7f9fc"/><rect x="74" y="74" width="1070" height="440" rx="10" fill="#f7f9fc" stroke="#1d2a6b" stroke-width="3"/><rect x="60" y="60" width="1070" height="440" rx="10" fill="#d9efe3" stroke="#1d2a6b" stroke-width="3"/>
