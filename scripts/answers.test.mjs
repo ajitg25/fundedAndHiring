@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { jobAnswers, soft, startupAnswers } from '../src/lib/answers.js';
+import { after, companyAnswers, investorAnswers, jobAnswers, soft, startupAnswers } from '../src/lib/answers.js';
 const text = ({ a }) => a.map((x) => (Array.isArray(x) ? x[0] : x)).join('');
 const find = (list, word) => list.find(({ q }) => q.includes(word));
 const job = (c, m, o) => ({ t: 'Product Manager', c, m, r: 'Product management', ...o });
@@ -37,4 +37,21 @@ test('startup pages say what was raised, who invested and whether it is hiring',
 test('startup answers never invent an amount, an investor or a job', () => {
   const quiet = { name: 'Quiet', usd: null, month: '2026-10', stage: null, facts: { total: null, rounds: 1, first: '2026-10', backers: [] }, jobs: [] };
   assert.deepEqual(startupAnswers(quiet).map(text), ['The amount was not shared. Its latest known round was in Oct 2026.', 'We have not found any open jobs right now.']);
+});
+test('investor pages say which of their startups are hiring, linked', () => {
+  const i = { name: '8i', rounds: [{ id: 'a', name: 'A', sector: 'Fintech', usd: 10e6, month: '2026-11' }, { id: 'b', name: 'B', sector: 'Foodtech', usd: null, month: '2026-03' }, { id: 'a', name: 'A', sector: 'Fintech', usd: 1e6, month: '2026-01' }] };
+  const list = investorAnswers(i, { hiring: new Map([['a', { id: 'a', name: 'A', jobs: [1, 2] }]]), sectors: new Map([['Fintech', '/sectors/fintech']]) });
+  assert.deepEqual(list.map(text), ['A (2 jobs).', 'Fintech (2) and Foodtech (1).', '$10M for A, in Nov 2026. That is the whole round, not only what 8i put in.']);
+  assert.deepEqual([list[0].a[0], list[1].a[0]], [['A', '/startups/a'], ['Fintech', '/sectors/fintech']]);
+  assert.deepEqual(investorAnswers({ name: 'X', rounds: [{ id: 'z', name: 'Z', sector: null, usd: null, month: '2026-01' }] }, { hiring: new Map(), sectors: new Map() }), []);
+});
+test('company pages say which roles and cities are open and how to apply', () => {
+  const c = { name: 'Big Co', hits: [{ r: 'Data scientist', m: 'Pune', d: { url: 'x' } }, { r: 'Data scientist', m: 'Other' }, { r: 'AI architect', m: 'Pune', x: 'Internship' }] };
+  assert.deepEqual(companyAnswers(c, { roles: new Map([['Data scientist', '/jobs/ds']]), cities: new Map() }).map(text),
+    ['Data scientist (2) and AI architect (1).', 'Pune (2).', '1 of the 3 has a direct apply link. The others open on LinkedIn.', 'Yes. 1 of the 3 is marked as an internship or entry level. Many listings do not state a level, so check the others too.']);
+});
+test('every page in a list gets links from the pages before it', () => {
+  const list = ['a', 'b', 'c', 'd'];
+  assert.deepEqual([after(list, 'a', 2), after(list, 'd', 2), after(['a'], 'a', 2)], [['b', 'c'], ['a', 'b'], []]);
+  for (const x of list) assert.equal(list.filter((y) => after(list, y, 2).includes(x)).length, 2);
 });
