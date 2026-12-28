@@ -38,15 +38,22 @@ const byId = new Map(startups.map((s) => [s.id, s]));
 const open = new Map();
 for (const j of [...jobs, ...more]) if (j.startup_id) open.set(j.startup_id, [...(open.get(j.startup_id) ?? []), j]);
 
-const cheques = [...open].map(([id, list]) => {
-  const s = byId.get(id);
+const cheque = ([id, list]) => {
+  const s = byId.get(id); const backers = [...new Set([...(s.leadInvestors ?? []), ...(s.allInvestors ?? [])])];
   return {
     id, name: s.company, sector: sectorName(s.sector), stage: stageName(s.lastRoundStage), about: s.description, website: webUrl(s.website),
-    share: `${s.company} ${s.lastRoundUsd ? `raised ${money(s.lastRoundUsd)}` : 'raised money'} in ${month(s.lastRoundDate)} and has ${count(list.length, 'job')} open.`,
-    usd: s.lastRoundUsd, month: s.lastRoundDate, investors: [...new Set([...(s.leadInvestors ?? []), ...(s.allInvestors ?? [])])].slice(0, 8),
+    share: `${s.company} ${s.lastRoundUsd ? `raised ${money(s.lastRoundUsd)}` : 'raised money'} in ${month(s.lastRoundDate)}${list.length ? ` and has ${count(list.length, 'job')} open` : ''}.`,
+    usd: s.lastRoundUsd, month: s.lastRoundDate, investors: backers.slice(0, 8),
+    facts: { total: s.totalRaisedUsd, rounds: s.rounds, first: s.firstRoundDate, backers },
     jobs: list.map((j) => ({ title: j.jobTitle, city: j.metro, linkedin: j.jobUrl, direct: directApply(j) })),
   };
-}).sort((a, b) => (b.month ?? '').localeCompare(a.month ?? '') || (b.usd ?? 0) - (a.usd ?? 0));
+};
+const cheques = [...open].map(cheque).sort((a, b) => (b.month ?? '').localeCompare(a.month ?? '') || (b.usd ?? 0) - (a.usd ?? 0));
+
+// A startup that had a page keeps it when its last job closes, so links to it still work.
+const published = Object.keys(JSON.parse(await readFile(new URL('../src/data/pages.json', import.meta.url), 'utf8')));
+const quiet = published.filter((p) => p.startsWith('/startups/')).map((p) => p.slice(10)).filter((id) => byId.has(id) && !open.has(id)).map((id) => cheque([id, []]));
+await writeFile(new URL('../src/data/quiet.json', import.meta.url), JSON.stringify(quiet));
 
 const totals = {}; const backers = new Map();
 for (const r of rawRounds) {

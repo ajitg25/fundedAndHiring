@@ -1,14 +1,14 @@
 ---
-import Base from '../../layouts/Base.astro'; import Cheque from '../../components/Cheque.astro'; import Apply from '../../components/Apply.astro';
-import { site } from '../../lib/data.js'; import { count, fit } from '../../lib/jobs.js';
-export const getStaticPaths = () => site.cheques.map((c: any) => ({ params: { id: c.id }, props: { c } }));
+import Base from '../../layouts/Base.astro'; import Cheque from '../../components/Cheque.astro'; import Apply from '../../components/Apply.astro'; import Answers from '../../components/Answers.astro';
+import { quiet, site } from '../../lib/data.js'; import { startupAnswers } from '../../lib/answers.js'; import { count, fit } from '../../lib/jobs.js';
+export const getStaticPaths = () => [...site.cheques, ...quiet].map((c: any) => ({ params: { id: c.id }, props: { c } }));
 const { c } = Astro.props; const others = site.cheques.filter((o: any) => o.id !== c.id && o.sector && o.sector === c.sector).slice(0, 4);
 ---
-<Base title={`${c.name} jobs and funding`} description={fit(c.share, ' See the roles, investors and apply links.', ' Free to browse, no login needed.')} crumbs={[['Startups', '/startups']]} image={`/share/${c.id}.png`}>
+<Base title={`${c.name} jobs and funding`} description={fit(c.share, c.jobs.length ? ' See the roles, investors and apply links.' : ' See its funding, investors and similar startups that are hiring.', ' Free to browse, no login needed.')} crumbs={[['Startups', '/startups']]} image={`/share/${c.id}.png`} noindex={!c.jobs.length && !c.about}>
   <section class="wrap page detail"><div><h1>{c.name}</h1>{c.about && <p class="about">{c.about}</p>}{c.investors.length > 0 && <p class="about"><b>Investors:</b> {c.investors.join(', ')}</p>}
       <div class="controls">{c.website && <a class="btn line" href={c.website} target="_blank" rel="noopener">Company website</a>}<button class="btn" data-share={c.share}>Share this cheque</button></div></div>
     <Cheque c={c} as="p" /></section>
-  <section class="band"><div class="wrap"><h2>{count(c.jobs.length, 'open job')}</h2><ul class="c-jobs">{c.jobs.map((j: any) => <li><div><span class="job-t">{j.title}</span><span class="job-m">{j.city ?? 'India'}</span></div><Apply direct={j.direct} linkedin={j.linkedin} title={j.title} /></li>)}</ul>
-    {others.length > 0 && <p class="more-like">Also hiring in {c.sector}: {others.map((o: any, i: number) => <>{i > 0 && ', '}<a href={`/startups/${o.id}`}>{o.name}</a></>)}</p>}</div></section>
+  <section class="band"><div class="wrap"><h2>{c.jobs.length ? count(c.jobs.length, 'open job') : 'No open jobs right now'}</h2>{!c.jobs.length && <p class="sub">We check each funded startup about once a week.</p>}{c.jobs.length > 0 && <ul class="c-jobs">{c.jobs.map((j: any) => <li><div><span class="job-t">{j.title}</span><span class="job-m">{j.city ?? 'India'}</span></div><Apply direct={j.direct} linkedin={j.linkedin} title={j.title} /></li>)}</ul>}
+    {others.length > 0 && <p class="more-like">{c.jobs.length ? 'Also hiring' : 'Hiring now'} in {c.sector}: {others.map((o: any, i: number) => <>{i > 0 && ', '}<a href={`/startups/${o.id}`}>{o.name}</a></>)}</p>}<Answers list={startupAnswers(c)} /></div></section>
   <script>import '../../scripts/ui.js';</script>
 </Base>

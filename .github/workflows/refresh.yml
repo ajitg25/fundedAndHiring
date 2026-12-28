@@ -56,6 +56,9 @@ jobs:
           git commit -m "Refresh jobs and funding data"
           git pull --rebase origin main
           git push origin HEAD:main
+      - name: Tell Bing which pages changed
+        continue-on-error: true
+        run: npm run indexnow
       # A failed run must still remember what it spent, or the limit could be passed.
       - name: Save the spending record
         if: failure()

@@ -73,3 +73,4 @@ select { appearance:none; -webkit-appearance:none; padding-right:44px; cursor:po
 /* The home page is the job finder. */
 .front { padding-block:8px 72px; } .front .fresh { margin-top:8px; } .front form { margin-top:18px; }
 @media (max-width:820px) { .front { padding-block:0 72px; } .front h1 { font-size:clamp(28px,8vw,40px); } .front .sub { font-size:15px; } .front form { margin-top:14px; gap:10px; } .front .tick span { padding:7px 11px; font-size:15px; } }
+.answers { margin-top:48px; max-width:68ch; } .answers h2 { font-size:22px; }

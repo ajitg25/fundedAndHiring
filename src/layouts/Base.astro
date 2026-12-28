@@ -1,7 +1,7 @@
 ---
 import '../styles/site.css';
 import { SITE_NAME, CITIES, ROLES, REPO_URL } from '../lib/catalog.js';
-import { updatedIso } from '../lib/data.js';
+import { record, updatedIso } from '../lib/data.js';
 const { title, description, crumbs = [], noindex = false, home = false, image: picture = '/share.png' } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/(.)\/$/, '$1') || '/';
 const canonical = new URL(path, Astro.site).href;
@@ -10,7 +10,7 @@ const ld = path === '/' ? { '@context': 'https://schema.org', '@graph': [{ '@typ
   : { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...crumbs, [title, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(p, Astro.site).href })) };
 const image = new URL(picture, Astro.site).href;
 const author = { '@type': 'Organization', name: SITE_NAME, url: new URL('/', Astro.site).href };
-const page = { '@type': 'WebPage', name: title, description, url: canonical, datePublished: '2026-12-24', dateModified: updatedIso, author, publisher: { '@type': 'Organization', name: SITE_NAME, url: new URL('/', Astro.site).href } };
+const page = { '@type': 'WebPage', name: title, description, url: canonical, datePublished: record[path]?.first ?? '2026-12-24', dateModified: record[path]?.last ?? updatedIso, author, publisher: { '@type': 'Organization', name: SITE_NAME, url: new URL('/', Astro.site).href } };
 const { '@context': context, ...node } = ld;
 const schema = { '@context': context, '@graph': [...(node['@graph'] ?? [node]), page] };
 const nav = [['Jobs', '/jobs'], ['Startups', '/startups'], ['Money', '/money'], ['YC', '/yc'], ['Launch', '/launch'], ['Buzz', '/buzz'], ['About', '/about']];

@@ -30,6 +30,8 @@ npm run build   # output in dist/
 
 `npm run refresh` downloads the latest data. `npm run buzz` fetches the day's Reddit posts and costs about $0.44. A GitHub Action runs both every morning and needs a `DATA_API_KEY` repository secret. If a download looks wrong, the old data stays.
 
+`npm run site-data` also updates `src/data/pages.json`: every page published so far and the day its content last changed. The sitemap dates come from it, and it keeps a page's address working after a startup's jobs close. After the daily update, `npm run indexnow` tells Bing which pages changed.
+
 Every push to `main` deploys to Cloudflare Pages (build command `npm run build`, output `dist`).
 
 Funding and job data is powered by [Mindcase](https://mindcase.co). Questions: [open an issue](https://github.com/ajitg25/fundedAndHiring/issues).

@@ -1,0 +1,4 @@
+---
+const { list } = Astro.props;
+---
+<section class="answers"><h2>Common questions</h2><dl>{list.map(({ q, a }: any) => <><dt>{q}</dt><dd>{a.map((x: any) => (Array.isArray(x) ? <a href={x[1]}>{x[0]}</a> : x))}</dd></>)}</dl></section>

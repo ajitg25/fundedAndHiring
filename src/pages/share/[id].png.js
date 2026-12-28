@@ -1,9 +1,9 @@
 // The picture shown when a startup's link is shared.
 import { readFileSync } from 'node:fs';
 import { Resvg } from '@resvg/resvg-js';
-import { site } from '../../lib/data.js';
+import { quiet, site } from '../../lib/data.js';
 import { count, money, month } from '../../lib/jobs.js';
-export const getStaticPaths = () => site.cheques.map((c) => ({ params: { id: c.id }, props: { c } }));
+export const getStaticPaths = () => [...site.cheques, ...quiet].map((c) => ({ params: { id: c.id }, props: { c } }));
 const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
 const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 const fontFiles = ['bricolage-800', 'bricolage-500', 'caveat-600'].map((f) => `src/assets/fonts/${f}.ttf`);
@@ -22,7 +22,7 @@ export const GET = ({ props: { c } }) => {
 <path d="M100 258H1090" stroke="#1d2a6b" stroke-width="3"/>
 <text x="100" y="432" font-weight="500" font-size="32">${esc(cut([c.stage, c.sector].filter(Boolean).join(', ') || 'Funding round', 26))}</text>
 <text x="1090" y="428" text-anchor="end" font-family="Caveat" font-weight="600" font-size="46">${esc(cut(c.investors[0] ?? 'Investors not listed', 26))}</text>
-<g transform="rotate(-5 560 322)"><rect x="${560 - wide / 2}" y="282" width="${wide}" height="76" rx="8" fill="none" stroke="#c2321f" stroke-width="6"/><text x="560" y="336" text-anchor="middle" font-weight="800" font-size="42" fill="#c2321f">${stamp}</text></g>
+${c.jobs.length ? `<g transform="rotate(-5 560 322)"><rect x="${560 - wide / 2}" y="282" width="${wide}" height="76" rx="8" fill="none" stroke="#c2321f" stroke-width="6"/><text x="560" y="336" text-anchor="middle" font-weight="800" font-size="42" fill="#c2321f">${stamp}</text></g>` : ''}
 <g transform="translate(60 538) scale(.86)">${logo}</g><text x="130" y="578" font-weight="800" font-size="36">Funded &amp; Hiring</text><text x="1144" y="578" text-anchor="end" font-weight="500" font-size="28" fill="#59608a">fundedandhiring.pages.dev</text></svg>`;
   return new Response(new Resvg(svg, { font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Bricolage Grotesque' } }).render().asPng(), { headers: { 'content-type': 'image/png' } });
 };
