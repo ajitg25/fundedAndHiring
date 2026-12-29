@@ -16,27 +16,38 @@ function row(j) {
   if (j.p) facts.append(el('span', '', posted(j.p)));
   main.append(el('strong', '', j.t), company, facts); li.append(main, applyLinks(j.d, j.u, j.t, j.src)); return li;
 }
-const query = () => Object.fromEntries([...new FormData(form)].filter(([, v]) => v));
+const query = () => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
 async function find() {
   const mine = ++run; const q = query(); let jobs;
   status.textContent = 'Finding jobs...';
-  try { jobs = await load(); } catch { status.textContent = 'Jobs did not load. Check your connection and try again.'; return; }
+  try { jobs = await load(); } catch { last = undefined; status.textContent = 'Jobs did not load. Check your connection and try again.'; return; }
   if (mine !== run) return;
   const hits = search(jobs, q);
-  status.textContent = hits.length ? `${count(hits.length, 'job')}, best matches first` : 'No jobs match all of these. Remove a filter or try another location.';
+  status.textContent = hits.length ? `${count(hits.length, 'job')}, best matches first` : q.q ? `No jobs match "${q.q}" with these filters. Try fewer words or remove a filter.` : 'No jobs match all of these. Remove a filter or try another location.';
   results.replaceChildren(...hits.slice(0, shown).map(row)); more.hidden = hits.length <= shown;
   return hits.length;
 }
-form.addEventListener('change', () => {
-  shown = STEP; const p = new URLSearchParams(query());
-  history.replaceState(null, '', `${location.pathname}${p.size ? `?${p}` : ''}`);
+const typed = form.elements.q; let wait; let last;
+const address = () => String(new URLSearchParams(query()));
+// Leaving the search box fires "change" too. Without a new search the list stays as it is, so a click on a job still lands.
+function update() {
+  clearTimeout(wait); const now = address(); if (now === last) return;
+  last = now; shown = STEP;
+  history.replaceState(null, '', `${location.pathname}${now ? `?${now}` : ''}`);
   window.mindcase?.start(); find().then((n) => { if (n) window.mindcase?.finish(); });
-});
-form.addEventListener('submit', (e) => e.preventDefault());
+}
+form.addEventListener('change', update);
+typed.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(update, 200); });
+typed.addEventListener('focus', () => load().catch(() => {}), { once: true });
+// On a phone, Enter closes the keyboard so the results can be seen.
+form.addEventListener('submit', (e) => { e.preventDefault(); update(); if (matchMedia('(pointer: coarse)').matches) typed.blur(); });
 more.addEventListener('click', () => { shown += STEP; find(); });
 $('#share-jobs').addEventListener('click', (e) => share(e.currentTarget, { text: `Open jobs: ${status.textContent.split(', best')[0]}.`, url: location.href }));
-const params = new URLSearchParams(location.search);
-if (params.size) {
-  for (let [k, v] of params) { if (k === 'city' && v === 'Remote') { form.elements.remote.checked = true; v = 'India'; } const f = form.elements[k]; if (f) f.type === 'checkbox' ? (f.checked = true) : (f.value = v); }
+// An address with filters describes the whole form, so a shared link shows the same list on any page.
+const params = new URLSearchParams(location.search); const fields = [...form.elements].filter((f) => f.name);
+if (fields.some((f) => params.has(f.name))) {
+  if (params.get('city') === 'Remote') { params.set('city', 'India'); params.set('remote', '1'); }
+  for (const f of fields) { if (f.type === 'checkbox') f.checked = params.has(f.name); else f.value = params.get(f.name) ?? ''; }
   find();
 }
+last = address();
