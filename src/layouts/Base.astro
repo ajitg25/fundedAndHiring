@@ -14,7 +14,7 @@ const author = { '@type': 'Organization', name: SITE_NAME, url: new URL('/', Ast
 const page = { '@type': 'WebPage', name: title, description, url: canonical, datePublished: record[path]?.first ?? '2026-12-24', dateModified: record[path]?.last ?? updatedIso, author, publisher: { '@type': 'Organization', name: SITE_NAME, url: new URL('/', Astro.site).href } };
 const { '@context': context, ...node } = ld;
 const schema = { '@context': context, '@graph': [...(node['@graph'] ?? [node]), page] };
-const nav = [['Jobs', '/jobs'], ['Reddit', '/buzz', 'threads'], ['Startups', '/startups'], ['Money', '/money'], ['YC', '/yc'], ['Launch', '/launch'], ['About', '/about']];
+const nav = [['Jobs', '/jobs'], ['Reddit', '/reddit-hot-jobs', 'threads'], ['Startups', '/startups'], ['Money', '/money'], ['YC', '/yc'], ['Launch', '/launch'], ['About', '/about']];
 ---
 <!doctype html>
 <html lang="en">
@@ -41,7 +41,7 @@ const nav = [['Jobs', '/jobs'], ['Reddit', '/buzz', 'threads'], ['Startups', '/s
     <div><h2>Jobs by city</h2><ul>{CITIES.map((c) => <li><a href={`/jobs/${c.slug}`}>{c.short}</a></li>)}</ul></div>
     <div><h2>Jobs by role</h2><ul>{ROLES.map((r) => <li><a href={`/jobs/${r.slug}`}>{r.short}</a></li>)}</ul></div>
     <p>Details can change, so check the original listing before you apply. The cheques are illustrations, not real bank documents.</p>
-    <div class="site-links"><ul><li><a href="/companies">Jobs by company</a></li><li><a href="/investors">Active investors</a></li><li><a href="/yc">YC startups</a></li><li><a href="/launch">Where to launch</a></li><li><a href="/buzz">Top Reddit threads</a></li><li><a href="/about">How it works</a></li><li><a href="/contact">Help and contact</a></li></ul><span id="visitors" hidden></span></div>
+    <div class="site-links"><ul><li><a href="/companies">Jobs by company</a></li><li><a href="/investors">Active investors</a></li><li><a href="/yc">YC startups</a></li><li><a href="/launch">Where to launch</a></li><li><a href="/reddit-hot-jobs">Top Reddit threads</a></li><li><a href="/about">How it works</a></li><li><a href="/contact">Help and contact</a></li></ul><span id="visitors" hidden></span></div>
   </div></footer>}
   <script>import '../scripts/count.js';</script>
 </body></html>

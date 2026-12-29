@@ -18,7 +18,7 @@ const more = Object.keys(COUNTRIES).length; const n = (v: number) => v.toLocaleS
     <ul class="dots">
       <li><a href="/yc">YC</a> lists Y Combinator companies from 2020 onwards. Companies marked inactive are left out.</li>
       <li><a href="/launch">Launch</a> lists places to submit a product, ordered by estimated monthly visits. We only include sites with a submit page.</li>
-      <li><a href="/buzz">Reddit threads</a> links to popular Reddit posts on jobs, hiring and startups. They are people's opinions, and we do not check them.</li>
+      <li><a href="/reddit-hot-jobs">Reddit threads</a> links to popular Reddit posts on jobs, hiring and startups. They are people's opinions, and we do not check them.</li>
     </ul>
     <h2 id="updates">How the data stays fresh</h2>
     <p>Once a day, an automated GitHub job downloads the latest jobs and funding data from Mindcase, checks it, rebuilds the site and publishes it. If a download looks wrong, the last good data stays. Last update: {updated}. You can <a href={`${REPO_URL}/actions`} target="_blank" rel="noopener">see every run on GitHub</a>.</p>

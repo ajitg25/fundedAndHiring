@@ -12,7 +12,7 @@ export const pages = [
   ...['about', 'contact'].map((n) => ({ path: `/${n}`, data: source(n) })),
   { path: '/companies', data: companies.map((c) => [c.slug, c.hits.length]) },
   { path: '/investors', data: funding.investors.map((i) => [i.slug, i.startups]) },
-  { path: '/yc', data: batches.map((b) => [b.slug, b.list.length]) }, { path: '/yc/india', data: ycIndia }, { path: '/launch', data: launch }, { path: '/buzz', data: buzz },
+  { path: '/yc', data: batches.map((b) => [b.slug, b.list.length]) }, { path: '/yc/india', data: ycIndia }, { path: '/launch', data: launch }, { path: '/reddit-hot-jobs', data: buzz },
   ...batches.map((b) => ({ path: `/yc/${b.slug}`, data: b.list })), ...launch.map((k) => ({ path: `/launch/${k.slug}`, data: k })),
   ...[...lists, ...combos].map((p) => ({ path: `/jobs/${p.slug}`, data: jobs(p.hits), index: listed(p) })),
   ...companies.map((c) => ({ path: `/companies/${c.slug}`, data: jobs(c.hits) })),
