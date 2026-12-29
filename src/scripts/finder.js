@@ -3,7 +3,7 @@ import { $, applyLinks, el, share } from './ui.js';
 const form = $('#finder'); const results = $('#results'); const status = $('#status'); const more = $('#more');
 const STEP = 20; let shown = results.children.length; let all; let run = 0;
 const get = (name) => fetch(`/data/${name}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
-// If one of the longer lists fails to load, the AI jobs in India still work.
+// If one of the longer lists fails to load, the first one still works.
 const load = () => (all ??= Promise.all([get('jobs'), get('more').catch(() => []), get('global').then((g) => g.jobs.map(abroad)).catch(() => [])]).then((l) => l.flat()).catch((e) => { all = undefined; throw e; }));
 function row(j) {
   const li = el('li', 'row'); const main = el('div', 'row-main'); const company = el('span', 'row-co');
@@ -46,7 +46,7 @@ $('#share-jobs').addEventListener('click', (e) => share(e.currentTarget, { text:
 // An address with filters describes the whole form, so a shared link shows the same list on any page.
 const params = new URLSearchParams(location.search); const fields = [...form.elements].filter((f) => f.name);
 if (fields.some((f) => params.has(f.name))) {
-  if (params.get('city') === 'Remote') { params.set('city', 'India'); params.set('remote', '1'); }
+  if (params.get('city') === 'Remote') { params.delete('city'); params.set('remote', '1'); }
   for (const f of fields) { if (f.type === 'checkbox') f.checked = params.has(f.name); else f.value = params.get(f.name) ?? ''; }
   find();
 }

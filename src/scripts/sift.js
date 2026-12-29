@@ -5,6 +5,6 @@ for (const box of document.querySelectorAll('.sift')) {
   box.addEventListener('input', () => {
     const words = text.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
     for (const [li, t] of rows) { const hit = words.every((w) => t.includes(w)) && (!tick?.checked || 'free' in li.dataset); li.hidden = !hit; if (hit) n += 1; }
-    status.textContent = n ? `${n.toLocaleString('en-IN')} ${box.dataset.word}` : 'Nothing matches. Try a shorter search.';
+    status.textContent = n ? `${n.toLocaleString('en-US')} ${box.dataset.word}` : 'Nothing matches. Try a shorter search.';
   });
 }

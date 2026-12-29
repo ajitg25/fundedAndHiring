@@ -15,15 +15,15 @@ export const ROLES = [
   // These only come from funded startups, so the titles say so.
   ['Sales and business development', 'Startup sales jobs'], ['Marketing and growth', 'Startup marketing jobs'], ['Customer success', 'Startup customer success jobs'],
   ['Operations', 'Startup operations jobs'], ['HR and recruiting', 'Startup HR jobs'], ['Finance and legal', 'Startup finance and legal jobs'], ['Other', 'Other startup jobs'],
-].map(([name, title]) => ({ kind: 'role', name, group: groupOf(name), title: `${title} in India`, short: title, slug: slug(title) }));
+].map(([name, title]) => ({ kind: 'role', name, group: groupOf(name), title, short: title, slug: slug(title) }));
 export const CITIES = ['Bengaluru', 'Hyderabad', 'Pune', 'Mumbai', 'Chennai', 'Delhi NCR', 'Kolkata', 'Ahmedabad', 'Kochi', 'Indore', 'Remote']
-  .map((name) => ({ kind: 'city', name, short: name, title: name === 'Remote' ? 'Remote AI jobs in India' : `AI jobs in ${name}`, slug: slug(name === 'Remote' ? 'remote-ai-jobs' : `ai-jobs-in-${name}`) }));
+  .map((name) => ({ kind: 'city', name, short: name, title: name === 'Remote' ? 'Remote AI jobs' : `AI jobs in ${name}`, slug: slug(name === 'Remote' ? 'remote-ai-jobs' : `ai-jobs-in-${name}`) }));
 export const DATA_URL = 'https://mindcase.co';
 export const REPO_URL = 'https://github.com/ajitg25/fundedAndHiring';
 export const roleLabel = (name) => LABELS[name] ?? name;
 // City and role together, such as "Data scientist jobs in Pune".
 export const COMBOS = ROLES.flatMap((r) => CITIES.map((c) => ({
   kind: 'both', role: r.name, city: c.name, name: `${r.short}, ${c.short}`,
-  title: c.name === 'Remote' ? `Remote ${r.short} in India` : `${r.short} in ${c.name}`,
+  title: c.name === 'Remote' ? `Remote ${r.short}` : `${r.short} in ${c.name}`,
   slug: c.name === 'Remote' ? `remote-${r.slug}` : `${r.slug}-in-${slug(c.name)}`,
 })));

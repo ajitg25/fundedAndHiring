@@ -5,7 +5,7 @@ import { titleFit } from './titles.js';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const month = (m) => (m ? `${MONTHS[+m.slice(5, 7) - 1] ?? ''} ${m.slice(0, 4)}`.trim() : '');
 export const money = (n) => (n >= 1e9 ? `$${+(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `$${+(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`);
-export const count = (n, word) => `${n.toLocaleString('en-IN')} ${word}${n === 1 ? '' : 's'}`;
+export const count = (n, word) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
 export const applicants = (n) => (n <= 25 ? '25 or fewer applicants' : `${n} applicants`);
 export const posted = (d) => `Posted ${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]}`;
 export const raised = (f) => (f.usd ? `Raised ${money(f.usd)}, ${month(f.month)}` : `Funded ${month(f.month)}`);

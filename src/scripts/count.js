@@ -35,5 +35,5 @@ addEventListener('change', (e) => { if (e.isTrusted && e.target.closest('#finder
 fetch('/api/visitors').then((r) => (r.ok ? r.json() : null)).then((d) => {
   const el = document.getElementById('visitors');
   if (!el || !d?.visitors) return;
-  el.textContent = `${d.visitors.toLocaleString('en-IN')} visitor${d.visitors === 1 ? '' : 's'}`; el.hidden = false;
+  el.textContent = `${d.visitors.toLocaleString('en-US')} visitor${d.visitors === 1 ? '' : 's'}`; el.hidden = false;
 }).catch(() => {});

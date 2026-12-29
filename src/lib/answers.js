@@ -8,10 +8,10 @@ const join = (items) => items.flatMap((x, i) => [...(i ? [i === items.length - 1
 const link = (text, href) => (href ? [text, href] : text);
 const tally = (list, key) => [...list.reduce((m, j) => { const k = key(j); return k ? m.set(k, (m.get(k) ?? 0) + 1) : m; }, new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
-const listOf = (split, links) => [...join(split.map(([k, n]) => [link(roleLabel(k), links.get(k)), ` (${n.toLocaleString('en-IN')})`])), '.'];
-const freshers = (hits) => {
+const listOf = (split, links) => [...join(split.map(([k, n]) => [link(roleLabel(k), links.get(k)), ` (${n.toLocaleString('en-US')})`])), '.'];
+const entryLevel = (hits) => {
   const n = hits.filter((j) => ['Internship', 'Entry level'].includes(j.x)).length;
-  return [n ? `Yes. ${n} of the ${hits.length.toLocaleString('en-IN')} ${n === 1 ? 'is marked as an internship' : 'are marked as internships'} or entry level. Many listings do not state a level, so check the others too.`
+  return [n ? `Yes. ${n} of the ${hits.length.toLocaleString('en-US')} ${n === 1 ? 'is marked as an internship' : 'are marked as internships'} or entry level. Many listings do not state a level, so check the others too.`
     : 'None are marked as internships or entry level right now. Many listings do not state a level.'];
 };
 const realCity = (m) => (['Other', 'Remote'].includes(m) ? null : m);
@@ -34,11 +34,11 @@ export function jobAnswers(p, hits, { links, companies }) {
   if (top.length) out.push({ q: `Which companies have the most ${name}?`, a: [...join(top.map(([c, n], i) => [link(c, page(c)), ` (${i ? n : count(n, 'job')})`])), '.'] });
   if (p.kind !== 'both') {
     const city = p.kind === 'city';
-    const split = tally(hits, (j) => (city ? (j.r === 'Other' ? null : j.r) : realCity(j.m))).slice(0, 5);
+    const split = tally(hits, (j) => (city ? (j.r === 'Other' ? null : j.r) : j.n ? null : realCity(j.m))).slice(0, 5);
     if (split.length > 1) out.push({ q: city ? `What kinds of ${name} are open?` : `Which cities have the most ${name}?`,
-      a: [...join(split.map(([k, n]) => [link(city ? roleLabel(k) : k, links.get(city ? `${k}|${p.name}` : `${p.name}|${k}`)), ` (${n.toLocaleString('en-IN')})`])), '.'] });
+      a: [...join(split.map(([k, n]) => [link(city ? roleLabel(k) : k, links.get(city ? `${k}|${p.name}` : `${p.name}|${k}`)), ` (${n.toLocaleString('en-US')})`])), '.'] });
   }
-  out.push({ q: `Are there ${name} for freshers?`, a: freshers(hits) });
+  out.push({ q: `Are any ${name} entry level?`, a: entryLevel(hits) });
   return out;
 }
 
@@ -67,9 +67,9 @@ export function investorAnswers(i, { hiring, sectors }) {
 export function companyAnswers(c, { roles, cities }) {
   const where = tally(c.hits, (j) => realCity(j.m)).slice(0, 5); const direct = c.hits.filter((j) => j.d).length; const all = c.hits.length;
   return [
-    { q: `What AI jobs does ${c.name} have open in India?`, a: listOf(tally(c.hits, (j) => j.r).slice(0, 5), roles) },
+    { q: `Which AI roles are open at ${c.name}?`, a: listOf(tally(c.hits, (j) => j.r).slice(0, 5), roles) },
     ...(where.length ? [{ q: `Where is ${c.name} hiring for AI jobs?`, a: listOf(where, cities) }] : []),
     { q: `How do I apply for a job at ${c.name}?`, a: [direct === all ? 'Every job here has a direct apply link.' : direct ? `${direct} of the ${all} ${direct === 1 ? 'has' : 'have'} a direct apply link. The others open on LinkedIn.` : 'Open the job on LinkedIn and apply there.'] },
-    { q: `Are there AI jobs at ${c.name} for freshers?`, a: freshers(c.hits) },
+    { q: `Are any AI jobs at ${c.name} entry level?`, a: entryLevel(c.hits) },
   ];
 }

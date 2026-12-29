@@ -7,7 +7,7 @@ test('global jobs keep AI titles with safe links, once per company', () => {
   const jobs = tidy({ US: [job(), job(), job({ jobTitle: 'Chef' }), job({ companyName: 'B', jobUrl: 'javascript:alert(1)' })], UK: [job({ companyName: 'C', applyUrl: 'https://uk.indeed.com/apply', posted: '2026-12-22' })] });
   assert.deepEqual(jobs.map((j) => [j.c, j.n, j.a]), [['C', 'UK', null], ['Acme', 'US', 'https://acme.example/apply']]);
 });
-test('jobs abroad join the India list and can be filtered by location', () => {
+test('jobs from every country share one list and can be filtered by location', () => {
   const list = [{ t: 'ML Engineer', c: 'A', m: 'Pune', p: '2026-12-20' }, abroad({ t: 'Data Scientist', c: 'B', n: 'DE', u: 'https://x.example', p: '2026-12-20' })];
   assert.deepEqual(search(list, {}).map((j) => j.c), ['A', 'B']);
   assert.deepEqual(search(list, { city: 'Germany', role: 'Data scientist', remote: '1' }).map((j) => j.c), ['B']);

@@ -1,14 +1,14 @@
 ---
-import Base from '../layouts/Base.astro'; import { DATA_URL, REPO_URL } from '../lib/catalog.js'; import { everywhere, site, updated } from '../lib/data.js';
-const n = (v: number) => v.toLocaleString('en-IN');
+import Base from '../layouts/Base.astro'; import { DATA_URL, REPO_URL } from '../lib/catalog.js'; import { everywhere, site, updated } from '../lib/data.js'; import { COUNTRIES } from '../lib/countries.js';
+const more = Object.keys(COUNTRIES).length; const n = (v: number) => v.toLocaleString('en-US');
 ---
-<Base title="How it works" description="How we match Indian startup funding with open jobs, where the data comes from, how often it updates and what it can miss.">
+<Base title="How it works" description="How we match startup funding with open jobs, where the data comes from, how often it updates and what it can miss.">
   <section class="wrap page prose"><h1>How it works</h1>
     <p class="big">A startup that just raised money usually needs people. This site puts the two together: who got funded, and which of them have jobs open, in any role.</p>
     <h2>From cheque to job</h2>
     <ol class="steps">
-      <li><strong>We collect the money.</strong> Funding rounds raised by Indian startups, with the amount, stage and investors.</li>
-      <li><strong>We collect the jobs.</strong> {n(everywhere.length)} open roles. Every role at funded startups, and AI jobs at other companies in India, come from LinkedIn. Other tech and product jobs in India come from Indeed, and so do remote AI jobs in 8 more countries. Indeed jobs have no funding match, and many of the jobs abroad hire only people who live there.</li>
+      <li><strong>We collect the money.</strong> Funding rounds raised by startups, with the amount, stage and investors.</li>
+      <li><strong>We collect the jobs.</strong> {n(everywhere.length)} open roles in {more + 1} countries. Every role at funded startups, and most AI jobs at other companies, come from LinkedIn. Other tech and product jobs come from Indeed, and so do more remote AI jobs. Indeed jobs have no funding match, and many remote jobs hire only people who live in that country.</li>
       <li><strong>We match them.</strong> A job is tied to a startup only when the LinkedIn page or website is the same. We never match on name alone. Right now that gives {n(site.cheques.length)} funded startups with jobs open.</li>
       <li><strong>You apply at the source.</strong> We link to the company's careers page when we have it, and to the listing on LinkedIn or Indeed. You never apply through us.</li>
     </ol>
@@ -18,17 +18,18 @@ const n = (v: number) => v.toLocaleString('en-IN');
     <ul class="dots">
       <li><a href="/yc">YC</a> lists Y Combinator companies from 2020 onwards. Companies marked inactive are left out.</li>
       <li><a href="/launch">Launch</a> lists places to submit a product, ordered by estimated monthly visits. We only include sites with a submit page.</li>
-      <li><a href="/buzz">Buzz</a> links to popular Reddit posts from Indian work and startup communities. They are people's opinions, and we do not check them.</li>
+      <li><a href="/buzz">Buzz</a> links to popular Reddit posts from work and startup communities. They are people's opinions, and we do not check them.</li>
     </ul>
     <h2 id="updates">How the data stays fresh</h2>
     <p>Once a day, an automated GitHub job downloads the latest jobs and funding data from Mindcase, checks it, rebuilds the site and publishes it. If a download looks wrong, the last good data stays. Last update: {updated}. You can <a href={`${REPO_URL}/actions`} target="_blank" rel="noopener">see every run on GitHub</a>.</p>
     <h2>What we can miss</h2>
     <ul class="dots">
+      <li>We do not cover every country equally yet. Our funding data is for startups based in India, and so are most of the jobs. In the other {more} countries we only have remote AI jobs.</li>
       <li>We look for startup jobs on LinkedIn. Roles posted only on a startup's own website are missed.</li>
       <li>Each startup is checked about once a week, so a new job can take a few days to show, and a filled job can stay up for a while.</li>
       <li>At companies without a funding match, only AI, tech and product jobs are covered.</li>
       <li>Roles are read from job titles, so an unusual title can land in the wrong role.</li>
-      <li>Many listings do not state an experience level, so the Freshers filter misses some.</li>
+      <li>Many listings do not state an experience level, so the Entry level filter misses some.</li>
       <li>Some rounds never share an amount. Those show as Undisclosed.</li>
       <li>Jobs close and details change. Always check the original listing. Be careful with Google Forms, and never pay to apply.</li>
     </ul>

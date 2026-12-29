@@ -2,14 +2,14 @@
 import Base from '../../layouts/Base.astro'; import YcList from '../../components/YcList.astro'; import Sift from '../../components/Sift.astro'; import Links from '../../components/Links.astro';
 import { batches, ycIndia } from '../../lib/data.js'; import { fit } from '../../lib/jobs.js';
 export const getStaticPaths = () => [{ params: { slug: 'india' }, props: { list: ycIndia, india: true } }, ...batches.map((b: any) => ({ params: { slug: b.slug }, props: { list: b.list, name: b.name } }))];
-const { list, name, india } = Astro.props; const here = list.filter((c: any) => c.india).length;
+const { list, name, india } = Astro.props;
 const title = india ? 'Y Combinator startups in India' : `Y Combinator ${name} startups`;
-const text = fit(india ? `${list.length} Y Combinator startups based in India, from 2020 to today.` : `${list.length} startups from Y Combinator's ${name} batch${here ? `, ${here} of them based in India` : ''}.`, ' See what each one does, where it is based and its website.', ' Free, no login needed.');
+const text = fit(india ? `${list.length} Y Combinator startups based in India, from 2020 to today.` : `${list.length} startups from Y Combinator's ${name} batch.`, ' See what each one does, where it is based and its website.', ' Free, no login needed.');
 ---
 <Base title={title} description={text} crumbs={[['YC', '/yc']]}>
-  <section class="wrap page"><h1>{title}</h1><p class="sub">{india ? 'Based in India, newest batches first.' : `${here ? `${here} based in India. ` : ''}Inactive companies are left out.`}</p>
+  <section class="wrap page"><h1>{title}</h1><p class="sub">{india ? 'Based in India, newest batches first.' : 'Inactive companies are left out.'}</p>
     <div class="controls"><button class="btn" data-share={`${title}: ${list.length} companies.`}>Share this list</button></div>
     <Sift label="Search by name, idea or city" total={list.length} word="companies" /><YcList list={list} batch={!!india} />
-    <Links title="Other batches" links={[...(india ? [] : [['YC startups in India', '/yc/india']]), ...batches.filter((b: any) => b.name !== name).map((b: any) => [b.name, `/yc/${b.slug}`])]} /></section>
+    <Links title="Other batches" links={batches.filter((b: any) => b.name !== name).map((b: any) => [b.name, `/yc/${b.slug}`])} /></section>
   <script>import '../../scripts/ui.js';</script>
 </Base>

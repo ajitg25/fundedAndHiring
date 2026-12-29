@@ -6,24 +6,24 @@ const find = (list, word) => list.find(({ q }) => q.includes(word));
 const job = (c, m, o) => ({ t: 'Product Manager', c, m, r: 'Product management', ...o });
 const acme = { s: 'acme', f: { usd: 14e6, month: '2026-11' } }; const beta = { s: 'beta', f: { usd: null, month: '2026-10' } };
 const hits = [job('Beta', 'Pune', beta), job('Acme', 'Bengaluru', { ...acme, x: 'Entry level' }), job('Acme', 'Bengaluru', acme), job('Big Co', 'Other')];
-const role = { kind: 'role', name: 'Product management', title: 'Product manager jobs in India' };
+const role = { kind: 'role', name: 'Product management', title: 'Product manager jobs' };
 
 test('titles read naturally inside a question', () => {
-  assert.deepEqual(['Product manager jobs in India', 'AI jobs in Pune', 'Remote AI jobs in India', 'DevOps and cloud jobs in Pune', 'GenAI and LLM jobs in India'].map(soft),
-    ['product manager jobs in India', 'AI jobs in Pune', 'remote AI jobs in India', 'DevOps and cloud jobs in Pune', 'GenAI and LLM jobs in India']);
+  assert.deepEqual(['Product manager jobs', 'AI jobs in Pune', 'Remote AI jobs', 'DevOps and cloud jobs in Pune', 'GenAI and LLM jobs'].map(soft),
+    ['product manager jobs', 'AI jobs in Pune', 'remote AI jobs', 'DevOps and cloud jobs in Pune', 'GenAI and LLM jobs']);
 });
-test('role pages answer who is hiring, where, and whether freshers can apply', () => {
+test('role pages answer who is hiring, where, and whether any are entry level', () => {
   const list = jobAnswers(role, hits, { links: new Map([['Product management|Pune', '/jobs/product-manager-jobs-in-pune']]), companies: new Set() });
   assert.equal(text(find(list, 'funded startups')), 'Acme ($14M, Nov 2026) and Beta (Oct 2026) raised money most recently.');
   assert.deepEqual(find(list, 'funded startups').a[0], ['Acme', '/startups/acme']);
   assert.equal(text(find(list, 'companies')), 'Acme (2 jobs).');
   assert.equal(text(find(list, 'cities')), 'Bengaluru (2) and Pune (1).');
   assert.ok(find(list, 'cities').a.some((x) => Array.isArray(x) && x[1] === '/jobs/product-manager-jobs-in-pune'));
-  assert.equal(text(find(list, 'freshers')), 'Yes. 1 of the 4 is marked as an internship or entry level. Many listings do not state a level, so check the others too.');
+  assert.equal(text(find(list, 'entry level')), 'Yes. 1 of the 4 is marked as an internship or entry level. Many listings do not state a level, so check the others too.');
 });
 test('questions without a real answer are left out', () => {
   const list = jobAnswers(role, [job('Big Co', 'Other')], { links: new Map(), companies: new Set() });
-  assert.deepEqual(list.map(({ q }) => q), ['Are there product manager jobs in India for freshers?']);
+  assert.deepEqual(list.map(({ q }) => q), ['Are any product manager jobs entry level?']);
   assert.match(text(list[0]), /^None are marked/);
 });
 test('startup pages say what was raised, who invested and whether it is hiring', () => {

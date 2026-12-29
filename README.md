@@ -1,6 +1,8 @@
 # Funded & Hiring
 
-Indian startups that just raised money, matched with every job they have open, plus tech, product and AI jobs at other companies. Free, no login.
+Startups that just raised money, matched with the jobs they have open, plus tech, product and AI jobs at other companies. Free, no login.
+
+Funding data and most jobs cover India today. In 8 more countries the site lists remote AI jobs.
 
 Live at <https://fundedandhiring.pages.dev>
 
@@ -14,7 +16,7 @@ Live at <https://fundedandhiring.pages.dev>
 - `src/lib/roles.js` holds every role and the rules that read a role from a job title.
 - `scripts/extras.mjs` prepares the YC and launch directory pages. Founder emails are dropped before anything is saved.
 - `scripts/buzz.mjs` fetches Reddit posts once a day. It is a paid download. It stops on 25 January 2027 or at $15, and `src/data/spend.json` records every day.
-- `src/pages/share/` draws a share image for every hiring startup.
+- `src/pages/share/` draws a share image for every hiring startup, and `src/pages/share.png.js` draws the one for every other page.
 - Astro builds static pages for every city, role and hiring startup.
 
 ## Run it
