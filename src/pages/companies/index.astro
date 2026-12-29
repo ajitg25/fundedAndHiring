@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'; import { companies } from '../../lib/data.js'; import { count } from '../../lib/jobs.js';
 ---
-<Base title="Companies hiring for AI jobs" description={`${companies.length} companies with AI and data jobs open, including ${companies.slice(0, 3).map((c: any) => c.name).join(', ')}. See roles, cities and apply links.`} crumbs={[['Jobs', '/jobs']]}>
+<Base items={companies.map((c: any) => [c.name, `/companies/${c.slug}`])} title="Companies hiring for AI jobs" description={`${companies.length} companies with AI and data jobs open, including ${companies.slice(0, 3).map((c: any) => c.name).join(', ')}. See roles, cities and apply links.`} crumbs={[['Jobs', '/jobs']]}>
   <section class="wrap page"><h1>Companies hiring for AI jobs</h1><p class="sub">Most open roles first. For newly funded startups, see <a href="/startups">startups hiring now</a>.</p>
     <ol class="rounds">{companies.map((c: any) => <li><strong><a href={`/companies/${c.slug}`}>{c.name}</a></strong><b>{count(c.hits.length, 'job')}</b></li>)}</ol></section>
 </Base>

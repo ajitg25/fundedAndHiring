@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { after, companyAnswers, investorAnswers, jobAnswers, soft, startupAnswers } from '../src/lib/answers.js';
+import { after, companyAnswers, faq, homeAnswers, investorAnswers, jobAnswers, moneyAnswers, soft, startupAnswers, startupsAnswers } from '../src/lib/answers.js';
 const text = ({ a }) => a.map((x) => (Array.isArray(x) ? x[0] : x)).join('');
 const find = (list, word) => list.find(({ q }) => q.includes(word));
 const job = (c, m, o) => ({ t: 'Product Manager', c, m, r: 'Product management', ...o });
@@ -54,4 +54,18 @@ test('every page in a list gets links from the pages before it', () => {
   const list = ['a', 'b', 'c', 'd'];
   assert.deepEqual([after(list, 'a', 2), after(list, 'd', 2), after(['a'], 'a', 2)], [['b', 'c'], ['a', 'b'], []]);
   for (const x of list) assert.equal(list.filter((y) => after(list, y, 2).includes(x)).length, 2);
+});
+test('the main pages answer common questions from our own counts', () => {
+  const home = homeAnswers({ total: 6219, funded: 1298, countries: ['Canada', 'India'], updated: '29 December 2026' });
+  assert.equal(text(find(home, 'How many')), '6,219 jobs on 29 December 2026. 1,298 of them are at startups that raised money since 2024.');
+  assert.match(text(find(home, 'countries')), /^Canada and India\. Most are in India today/);
+  const cheques = [{ id: 'a', name: 'A', usd: 1e6, month: '2026-10', sector: 'Fintech', jobs: [1, 2, 3] }, { id: 'b', name: 'B', usd: null, month: '2026-11', sector: 'Fintech', jobs: [1] }];
+  const startups = startupsAnswers(cheques, { sectors: new Map([['Fintech', '/sectors/fintech']]), updated: '29 December 2026' });
+  assert.deepEqual(startups.slice(0, 3).map(text), ['B (Nov 2026) and A ($1M, Oct 2026).', 'A (3 jobs) and B (1 job).', 'Fintech (2).']);
+  const funds = moneyAnswers({ totals: { rounds: 10, disclosed: 9, usd: 5e9 }, sectors: [{ sector: 'Fintech', usd: 2e9 }], investors: [{ name: 'X Y', count: 3 }] }, new Map());
+  assert.deepEqual(funds.map(text), ['$5B across the 9 rounds that shared an amount. 1 more round did not share one.', 'Fintech ($2B).', 'X Y (3 startups).']);
+  assert.ok(funds.every(({ q }) => q.includes('India')));
+});
+test('structured data holds the same words as the page', () => {
+  assert.deepEqual(faq([{ q: 'Who?', a: [['Acme', '/startups/acme'], ' and more.'] }]), [{ '@type': 'Question', name: 'Who?', acceptedAnswer: { '@type': 'Answer', text: 'Acme and more.' } }]);
 });

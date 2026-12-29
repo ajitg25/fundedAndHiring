@@ -73,3 +73,39 @@ export function companyAnswers(c, { roles, cities }) {
     { q: `Are any AI jobs at ${c.name} entry level?`, a: entryLevel(c.hits) },
   ];
 }
+
+export function homeAnswers({ total, funded, countries, updated }) {
+  return [
+    { q: 'What is Funded & Hiring?', a: ['A free job site that matches startups that just raised money with the jobs they have open. It also lists tech, product and AI jobs at other companies.'] },
+    { q: 'How many jobs are open right now?', a: [`${count(total, 'job')} on ${updated}. ${funded.toLocaleString('en-US')} of them are at `, ['startups that raised money since 2024', '/startups'], '.'] },
+    { q: 'Which countries are the jobs in?', a: [...join(countries.map((c) => [c])), '. Most are in India today, and so are the startups in our funding data. The other countries have remote AI jobs.'] },
+    { q: 'How often are the jobs updated?', a: ['Every day. Each funded startup is checked about once a week, so a new job can take a few days to show. ', ['See how it works', '/about'], '.'] },
+    { q: 'Do I have to pay or sign up?', a: ["No. There is no login and no fee. You apply on the company's own page, LinkedIn or Indeed, never through us."] },
+  ];
+}
+
+export function startupsAnswers(cheques, { sectors, updated }) {
+  const named = (c, fact) => [[c.name, `/startups/${c.id}`], ` (${fact})`];
+  const newest = [...cheques].sort((a, b) => (b.month ?? '').localeCompare(a.month ?? '') || (b.usd ?? 0) - (a.usd ?? 0)).slice(0, 5);
+  const busiest = [...cheques].sort((a, b) => b.jobs.length - a.jobs.length || a.name.localeCompare(b.name)).slice(0, 5);
+  const split = tally(cheques, (c) => c.sector).slice(0, 5);
+  return [
+    { q: 'Which startups raised money recently and are hiring?', a: [...join(newest.map((c) => named(c, [c.usd && money(c.usd), month(c.month)].filter(Boolean).join(', ')))), '.'] },
+    { q: 'Which funded startups have the most open jobs?', a: [...join(busiest.map((c) => named(c, count(c.jobs.length, 'job')))), '.'] },
+    { q: 'Which sectors have the most funded startups hiring?', a: listOf(split, sectors) },
+    { q: 'How current is this list?', a: [`It was last updated on ${updated} and is refreshed every day. It covers startups that raised money since 2024.`] },
+  ];
+}
+
+// These totals only cover startups in India, so every question says so.
+export function moneyAnswers({ totals, sectors, investors }, links) {
+  const hidden = totals.rounds - totals.disclosed;
+  return [
+    { q: 'How much money did startups in India raise in 2026?', a: [`${money(totals.usd)} across the ${count(totals.disclosed, 'round')} that shared an amount.${hidden > 0 ? ` ${count(hidden, 'more round')} did not share one.` : ''}`] },
+    { q: 'Which startup sectors in India raised the most in 2026?', a: [...join(sectors.slice(0, 5).map((s) => [link(s.sector, links.get(s.sector)), ` (${money(s.usd)})`])), '.'] },
+    { q: 'Who were the most active startup investors in India in 2026?', a: [...join(investors.slice(0, 5).map((i) => [[i.name, `/investors/${slug(i.name)}`], ` (${count(i.count, 'startup')})`])), '.'] },
+  ];
+}
+
+// The same questions for search engines and AI assistants, with links turned into plain text.
+export const faq = (list) => list.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.map((x) => (Array.isArray(x) ? x[0] : x)).join('') } }));

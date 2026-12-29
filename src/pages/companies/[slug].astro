@@ -6,12 +6,12 @@ const { c } = Astro.props; const has = (k: string, n: string) => c.hits.some((j:
 const cities = CITIES.filter((x) => has('m', x.name)); const roles = ROLES.filter((x) => has('r', x.name)); const direct = c.hits.filter((j: any) => j.d).length;
 const where = cities.slice(0, 3).map((x) => x.short).join(', ');
 const to = (list: any[]) => new Map(list.map((x) => [x.name, `/jobs/${x.slug}`]));
-const next = after(companies, c, 8).map((x: any) => [x.name, `/companies/${x.slug}`]);
+const answers = companyAnswers(c, { roles: to(ROLES), cities: to(CITIES) }); const next = after(companies, c, 8).map((x: any) => [x.name, `/companies/${x.slug}`]);
 ---
-<Base title={`${c.name} AI jobs`} description={fit(`${count(c.hits.length, 'open AI and data job')} at ${c.name}${where && `, including ${where}`}.`, ' Apply on the original listing.', ' Free to browse, no login needed.')} crumbs={[['Companies', '/companies']]}>
+<Base answers={answers} title={`${c.name} AI jobs`} description={fit(`${count(c.hits.length, 'open AI and data job')} at ${c.name}${where && `, including ${where}`}.`, ' Apply on the original listing.', ' Free to browse, no login needed.')} crumbs={[['Companies', '/companies']]}>
   <section class="wrap page"><h1>{c.name} AI jobs</h1><p class="sub">{count(c.hits.length, 'open role')}{direct > 0 && `, ${direct} with a direct apply link`}. {where && `Cities include ${where}.`}</p>
     <ol class="list">{c.hits.map((j: any) => <JobRow j={j} />)}</ol>
-    <Answers list={companyAnswers(c, { roles: to(ROLES), cities: to(CITIES) })} /><Links title="Other companies hiring" links={next} />
+    <Answers list={answers} /><Links title="Other companies hiring" links={next} />
     <Links title="More jobs like these" links={[...cities, ...roles].map((x) => [x.title, `/jobs/${x.slug}`])} /></section>
   <script>import '../../scripts/ui.js';</script>
 </Base>

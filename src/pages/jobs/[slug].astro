@@ -11,6 +11,6 @@ const funded = new Set(hits.filter((j) => j.f).map((j) => j.c)).size; const dire
 const intro = `${count(hits.length, 'open role')}, ${direct.toLocaleString('en-US')} with a direct apply link.${funded ? ` ${count(funded, 'recently funded startup')} hiring.` : ''}`;
 const answers = jobAnswers(p, hits, { links: new Map(combos.map((c: any) => [`${c.role}|${c.city}`, `/jobs/${c.slug}`])), companies: new Set(companies.map((c: any) => c.slug)) });
 ---
-<Base title={p.title} description={fit(`${p.title}: ${intro}`, ` Hiring now: ${employers}.`, ' Free to browse, no login needed.', ' Updated daily.')} crumbs={[['Jobs', '/jobs']]} noindex={!listed(p)}>
+<Base answers={answers} title={p.title} description={fit(`${p.title}: ${intro}`, ` Hiring now: ${employers}.`, ' Free to browse, no login needed.', ' Updated daily.')} crumbs={[['Jobs', '/jobs']]} noindex={!listed(p)}>
   <section class="wrap page"><h1>{p.title}</h1><p class="sub">{intro}{list && ` ${p.kind === 'city' ? 'Most common roles' : 'Most jobs are in'}: ${list}.`}</p><Finder hits={hits} {...query(p)} /><Answers list={answers} /><Links title="Related job searches" links={near.map((c: any) => [c.title, `/jobs/${c.slug}`])} /></section>
 </Base>
