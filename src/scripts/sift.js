@@ -4,7 +4,7 @@ for (const box of document.querySelectorAll('.sift')) {
   const text = box.querySelector('[type=search]'); const tick = box.querySelector('[type=checkbox]'); const status = box.querySelector('[role=status]');
   box.addEventListener('input', () => {
     const words = text.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
-    for (const [li, t] of rows) { const hit = words.every((w) => t.includes(w)) && (!tick?.checked || 'free' in li.dataset); li.hidden = !hit; if (hit) n += 1; }
-    status.textContent = n ? `${n.toLocaleString('en-US')} ${box.dataset.word}` : 'Nothing matches. Try a shorter search.';
+    for (const [li, t] of rows) { if (!li.isConnected) continue; const hit = words.every((w) => t.includes(w)) && (!tick?.checked || 'free' in li.dataset); li.hidden = !hit; if (hit) n += 1; }
+    status.textContent = n ? `${n.toLocaleString('en-US')} ${box.dataset.word}` : words.length || tick?.checked ? 'Nothing matches. Try a shorter search.' : `No ${box.dataset.word} right now.`;
   });
 }

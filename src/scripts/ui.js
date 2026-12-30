@@ -1,3 +1,4 @@
+import { isLatest } from '../lib/fresh.js';
 export const $ = (s, root = document) => root.querySelector(s);
 export const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 function link(cls, text, href, title) {
@@ -16,3 +17,5 @@ export async function share(btn, data) {
   setTimeout(() => { btn.textContent = old; }, 1600);
 }
 for (const b of document.querySelectorAll('[data-share]')) b.addEventListener('click', () => share(b, { text: b.dataset.share, url: location.origin + location.pathname }));
+// The page may have been built a day or more ago.
+for (const tag of document.querySelectorAll('.latest')) if (!isLatest(tag.dataset)) tag.remove();

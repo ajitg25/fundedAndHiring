@@ -2,6 +2,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dropRepeats } from './rounds.mjs';
 import { directApply } from './apply.mjs';
+import { markNew } from '../src/lib/fresh.js';
 import { count, money, month } from '../src/lib/jobs.js';
 import { slug } from '../src/lib/catalog.js';
 import { directories, ycCompanies } from './extras.mjs';
@@ -71,8 +72,9 @@ const slim = (j) => {
 };
 const out = new URL('../public/data/', import.meta.url);
 await mkdir(out, { recursive: true });
-await writeFile(new URL('jobs.json', out), JSON.stringify(jobs.map(slim)));
-await writeFile(new URL('more.json', out), JSON.stringify(more.map(slim)));
+// The files from the last update show which jobs are new today.
+const before = (await Promise.all(['jobs', 'more'].map((n) => readFile(new URL(`${n}.json`, out), 'utf8').then(JSON.parse, () => [])))).flat();
+for (const [n, list] of [['jobs', jobs], ['more', more]]) await writeFile(new URL(`${n}.json`, out), JSON.stringify(markNew(before, list.map(slim), now)));
 const disclosed = rawRounds.filter((r) => r.amountUsd);
 await writeFile(new URL('site.json', out), JSON.stringify({
   updated: now, cheques, sectors: Object.values(totals).sort((a, b) => b.usd - a.usd).slice(0, 10),

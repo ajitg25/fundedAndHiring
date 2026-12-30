@@ -79,7 +79,7 @@ export function homeAnswers({ total, funded, countries, updated }) {
     { q: 'What is Funded & Hiring?', a: ['A free job site that matches startups that just raised money with the jobs they have open. It also lists tech, product and AI jobs at other companies.'] },
     { q: 'How many jobs are open right now?', a: [`${count(total, 'job')} on ${updated}. ${funded.toLocaleString('en-US')} of them are at `, ['startups that raised money since 2024', '/startups'], '.'] },
     { q: 'Which countries are the jobs in?', a: [...join(countries.map((c) => [c])), '. Most are in India today, and so are the startups in our funding data. The other countries have remote AI jobs.'] },
-    { q: 'How often are the jobs updated?', a: ['Every day. Each funded startup is checked about once a week, so a new job can take a few days to show. ', ['See how it works', '/about'], '.'] },
+    { q: 'How often are the jobs updated?', a: ['Every day. New jobs carry a Latest tag for 2 days. ', ['See how it works', '/about'], '.'] },
     { q: 'Do I have to pay or sign up?', a: ["No. There is no login and no fee. You apply on the company's own page, LinkedIn or Indeed, never through us."] },
   ];
 }

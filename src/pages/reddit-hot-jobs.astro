@@ -1,12 +1,12 @@
 ---
-import Base from '../layouts/Base.astro'; import Sift from '../components/Sift.astro'; import { buzz, day } from '../lib/data.js'; import { count } from '../lib/jobs.js';
-const subs = [...new Set(buzz.posts.map((p: any) => p.sub))];
+import Base from '../layouts/Base.astro'; import Sift from '../components/Sift.astro'; import { buzz, day } from '../lib/data.js'; import { count } from '../lib/jobs.js'; import { isLatest, isRecent } from '../lib/fresh.js'; import { byVotes } from '../lib/threads.js';
+const posts = buzz.posts.filter((p: any) => isRecent(p)).sort(byVotes); const subs = [...new Set(posts.map((p: any) => p.sub))];
 ---
 <Base title="Top Reddit threads on jobs and hiring" description="Popular Reddit threads on jobs, hiring, layoffs, salaries and startups, picked from work and founder communities. Links go straight to the discussion.">
-  <section class="wrap page"><h1>Top Reddit threads on jobs and hiring</h1><p class="sub">The most discussed threads from {subs.map((s) => `r/${s}`).join(', ')}. {buzz.updated && `Last updated ${day(buzz.updated)}.`}</p>
+  <section class="wrap page"><h1>Top Reddit threads on jobs and hiring</h1><p class="sub">{posts.length ? `Threads from the last 7 days in ${subs.map((s) => `r/${s}`).join(', ')}.` : 'No threads from the last 7 days yet.'} {buzz.updated && `Last updated ${day(buzz.updated)}.`}</p>
     <div class="controls"><button class="btn" data-share="Top Reddit threads on jobs and hiring this week.">Share this page</button></div>
-    <Sift label="Search threads" total={buzz.posts.length} word="threads" />
-    <ol class="buzz sifted">{buzz.posts.map((p: any) => <li><div class="votes"><b>{p.up.toLocaleString('en-US')}</b><span>{p.up === 1 ? 'vote' : 'votes'}</span></div><div><a href={p.url} target="_blank" rel="noopener nofollow ugc">{p.title}</a><span>r/{p.sub}, {count(p.comments, 'comment')}, {day(p.at)}</span></div></li>)}</ol>
-    <p class="more-like">These are people's own posts and opinions. We do not check them. Votes and comments are from when we last looked.</p></section>
-  <script>import '../scripts/ui.js';</script>
+    <Sift label="Search threads" total={posts.length} word="threads"><fieldset><legend>Sort by</legend>{[['votes', 'Votes'], ['time', 'Time']].map(([value, name], i) => <label class="tick"><input type="radio" name="sort" value={value} checked={i === 0} /><span>{name}</span></label>)}</fieldset></Sift>
+    <ol class="buzz sifted">{posts.map((p: any) => <li data-up={p.up} data-at={p.at}><div class="votes"><b>{p.up.toLocaleString('en-US')}</b><span>{p.up === 1 ? 'vote' : 'votes'}</span></div><div><a href={p.url} target="_blank" rel="noopener nofollow ugc">{p.title}</a>{isLatest(p) && <Fragment> <b class="latest" data-seen={p.seen}>Latest</b></Fragment>}<span>r/{p.sub}, {count(p.comments, 'comment')}, {day(p.at)}</span></div></li>)}</ol>
+    <p class="more-like">These are people's own posts and opinions. We do not check them. Votes and comments are from when we last looked. Latest means we added the thread in the last 2 days.</p></section>
+  <script>import '../scripts/ui.js'; import '../scripts/threads.js';</script>
 </Base>

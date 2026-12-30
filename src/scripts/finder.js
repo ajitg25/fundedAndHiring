@@ -1,3 +1,4 @@
+import { isLatest } from '../lib/fresh.js';
 import { abroad, applicants, count, posted, raised, search } from '../lib/jobs.js';
 import { $, applyLinks, el, share } from './ui.js';
 const form = $('#finder'); const results = $('#results'); const status = $('#status'); const more = $('#more');
@@ -14,7 +15,8 @@ function row(j) {
   if (j.pay) facts.append(el('b', 'funded', j.pay));
   if (j.a != null) facts.append(el('span', j.a <= 25 ? 'few' : '', applicants(j.a)));
   if (j.p) facts.append(el('span', '', posted(j.p)));
-  main.append(el('strong', '', j.t), company, facts); li.append(main, applyLinks(j.d, j.u, j.t, j.src)); return li;
+  const title = el('strong', '', j.t); if (isLatest(j)) title.append(' ', el('b', 'latest', 'Latest'));
+  main.append(title, company, facts); li.append(main, applyLinks(j.d, j.u, j.t, j.src)); return li;
 }
 const query = () => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
 async function find() {
@@ -23,7 +25,7 @@ async function find() {
   try { jobs = await load(); } catch { last = undefined; status.textContent = 'Jobs did not load. Check your connection and try again.'; return; }
   if (mine !== run) return;
   const hits = search(jobs, q);
-  status.textContent = hits.length ? `${count(hits.length, 'job')}, best matches first` : q.q ? `No jobs match "${q.q}" with these filters. Try fewer words or remove a filter.` : 'No jobs match all of these. Remove a filter or try another location.';
+  status.textContent = hits.length ? `${count(hits.length, 'job')}, latest first` : q.q ? `No jobs match "${q.q}" with these filters. Try fewer words or remove a filter.` : 'No jobs match all of these. Remove a filter or try another location.';
   results.replaceChildren(...hits.slice(0, shown).map(row)); more.hidden = hits.length <= shown;
   return hits.length;
 }
@@ -42,7 +44,7 @@ typed.addEventListener('focus', () => load().catch(() => {}), { once: true });
 // On a phone, Enter closes the keyboard so the results can be seen.
 form.addEventListener('submit', (e) => { e.preventDefault(); update(); if (matchMedia('(pointer: coarse)').matches) typed.blur(); });
 more.addEventListener('click', () => { shown += STEP; find(); });
-$('#share-jobs').addEventListener('click', (e) => share(e.currentTarget, { text: `Open jobs: ${status.textContent.split(', best')[0]}.`, url: location.href }));
+$('#share-jobs').addEventListener('click', (e) => share(e.currentTarget, { text: `Open jobs: ${status.textContent.split(', latest')[0]}.`, url: location.href }));
 // An address with filters describes the whole form, so a shared link shows the same list on any page.
 const params = new URLSearchParams(location.search); const fields = [...form.elements].filter((f) => f.name);
 if (fields.some((f) => params.has(f.name))) {

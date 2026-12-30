@@ -13,12 +13,12 @@ const more = Object.keys(COUNTRIES).length; const n = (v: number) => v.toLocaleS
       <li><strong>You apply at the source.</strong> We link to the company's careers page when we have it, and to the listing on LinkedIn or Indeed. You never apply through us.</li>
     </ol>
     <h2>How jobs are ordered</h2>
-    <p>Startups funded since 2024 come first. After that, newer jobs and jobs with fewer applicants rank higher. We show one job per company before repeating any company. Nobody can pay to move up.</p>
+    <p>New jobs come first and carry a Latest tag for 2 days. A job is new when it was posted in the last 7 days and was not on the site before. Among new jobs, and then among the rest, startups funded since 2024 and remote jobs in other countries take turns at the top. After that, newer jobs and jobs with fewer applicants rank higher. We show one job per company before repeating any company. Nobody can pay to move up.</p>
     <h2>The other pages</h2>
     <ul class="dots">
       <li><a href="/yc">YC</a> lists Y Combinator companies from 2020 onwards. Companies marked inactive are left out.</li>
       <li><a href="/launch">Launch</a> lists places to submit a product, ordered by estimated monthly visits. We only include sites with a submit page.</li>
-      <li><a href="/reddit-hot-jobs">Reddit threads</a> links to popular Reddit posts on jobs, hiring and startups. They are people's opinions, and we do not check them.</li>
+      <li><a href="/reddit-hot-jobs">Reddit threads</a> links to popular Reddit posts from the last 7 days on jobs, hiring and startups. They are people's opinions, and we do not check them.</li>
     </ul>
     <h2 id="updates">How the data stays fresh</h2>
     <p>Once a day, an automated GitHub job downloads the latest jobs and funding data from Mindcase, checks it, rebuilds the site and publishes it. If a download looks wrong, the last good data stays. Last update: {updated}. You can <a href={`${REPO_URL}/actions`} target="_blank" rel="noopener">see every run on GitHub</a>.</p>
@@ -26,7 +26,7 @@ const more = Object.keys(COUNTRIES).length; const n = (v: number) => v.toLocaleS
     <ul class="dots">
       <li>We do not cover every country equally yet. Our funding data is for startups based in India, and so are most of the jobs. In the other {more} countries we only have remote AI jobs.</li>
       <li>We look for startup jobs on LinkedIn. Roles posted only on a startup's own website are missed.</li>
-      <li>Each startup is checked about once a week, so a new job can take a few days to show, and a filled job can stay up for a while.</li>
+      <li>We check for new jobs once a day, so a new job can take a day to show. A filled job can stay up for a while.</li>
       <li>At companies without a funding match, only AI, tech and product jobs are covered.</li>
       <li>Roles are read from job titles, so an unusual title can land in the wrong role.</li>
       <li>Many listings do not state an experience level, so the Entry level filter misses some.</li>

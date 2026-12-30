@@ -1,8 +1,8 @@
-// Daily tech and product jobs at other companies in India, from Indeed. Paid, so it shares a monthly spending limit with startup-jobs.mjs.
+// Daily tech and product jobs at other companies in India, from Indeed. Paid, so it counts against the shared credits in budget.mjs.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { techRole } from '../src/lib/roles.js';
-import { budget } from './budget.mjs';
+import { budget, elsewhere } from './budget.mjs';
 import { apiKey, download } from './refresh.mjs';
 
 const SEARCHES = ['software engineer', 'full stack developer', 'mobile developer', 'devops engineer', 'qa engineer', 'cyber security', 'product manager', 'product designer'];
@@ -42,18 +42,18 @@ export function combine(saved, results, today) {
 
 async function main() {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-  const saved = JSON.parse(readFileSync(JOBS_FILE, 'utf8')); const money = budget(SPEND_FILE, { today });
+  const saved = JSON.parse(readFileSync(JOBS_FILE, 'utf8')); const money = budget(SPEND_FILE, { today, others: elsewhere(SPEND_FILE) });
   if (saved.day === today) return console.log('Tech jobs skipped: already fetched today');
   const key = await apiKey();
   const results = Object.fromEntries(await Promise.all(SEARCHES.map(async (keyword) => {
     try {
       const r = await money.pay('tech', PRICE, () => download(key, ['indeed/jobs', { keyword, country: 'IN', fromDays: DAYS, maxItems: ROWS }], { paid: PRICE, id: `tech-jobs-${today}-${keyword.replaceAll(' ', '-')}` }));
-      if (!r) console.log(`${keyword} skipped: the monthly limit is reached`);
+      if (!r) console.log(`${keyword} skipped: the credits are used up`);
       return [keyword, r?.rows ?? null];
     } catch (e) { console.log(`${keyword} failed: ${e.cause?.code ?? e.message}`); return [keyword, null]; }
   })));
   const jobs = combine(saved.jobs, results, today);
-  console.log(`Tech jobs: ${SEARCHES.map((s) => `${s} ${results[s]?.length ?? 'failed'}`).join(', ')}. Kept ${jobs.length}. Spent $${money.spent().toFixed(2)} of $${money.limit} this month`);
+  console.log(`Tech jobs: ${SEARCHES.map((s) => `${s} ${results[s]?.length ?? 'failed'}`).join(', ')}. Kept ${jobs.length}. Spent $${money.spent().toFixed(2)} of $${money.limit} credits`);
   if (!usable(jobs.length, saved.jobs.length)) throw new Error(`Kept the old tech jobs: only ${jobs.length}, was ${saved.jobs.length}`);
   // The day is only marked as done when every search worked, so a second run can fill the gaps.
   writeFileSync(JOBS_FILE, `${JSON.stringify({ day: Object.values(results).includes(null) ? saved.day : today, jobs })}\n`);

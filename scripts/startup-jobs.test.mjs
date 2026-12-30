@@ -9,15 +9,14 @@ test('each startup always lands in the same one of 7 groups', () => {
   const seen = new Set(Array.from({ length: 200 }, (_, i) => group(`startup-${i}`)));
   assert.deepEqual([...seen].sort(), [0, 1, 2, 3, 4, 5, 6]); assert.equal(group('neo'), group('neo'));
 });
-test('a missed day asks for the past month, so nothing is skipped', () => {
-  assert.deepEqual([undefined, '2026-12-20', '2026-12-21', '2026-12-27'].map((d) => windowFor(d, today)), ['month', 'month', 'week', 'week']);
+test('a missed day asks for a longer window, so nothing is skipped', () => {
+  assert.deepEqual([undefined, '2026-12-20', '2026-12-21', '2026-12-26', '2026-12-27'].map((d) => windowFor(d, today)), ['month', 'month', 'week', 'week', '24h']);
 });
-test('one group a day, the one that waited longest', () => {
+test('every group is checked every day, the one that waited longest first', () => {
   const checks = { 0: '2026-12-24', 1: '2026-12-22', 2: '2026-12-23', 3: '2026-12-25', 4: '2026-12-26', 5: '2026-12-27', 6: '2026-12-21' };
-  assert.deepEqual(nextGroups(checks, today), [6]);
-  assert.deepEqual(nextGroups({ ...checks, 6: today }, today), []);
-  assert.deepEqual(nextGroups({ 3: '2026-12-27' }, today), [0]);
-  assert.deepEqual(nextGroups({ 3: '2026-12-27' }, today, true), [0, 1, 2, 4, 5, 6]);
+  assert.deepEqual(nextGroups(checks, today), [6, 1, 2, 0, 3, 4, 5]);
+  assert.deepEqual(nextGroups({ ...checks, 6: today }, today), [1, 2, 0, 3, 4, 5]);
+  assert.deepEqual(nextGroups(Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((g) => [g, today])), today), []);
 });
 test('a similar name with another LinkedIn page is dropped, and no personal details are saved', () => {
   const jobs = keep([row(), row({ jobUrl: 'https://www.linkedin.com/jobs/view/2/', companyName: 'Neo Wealth', companyUrl: 'https://www.linkedin.com/company/neo-wealth' })], startups);

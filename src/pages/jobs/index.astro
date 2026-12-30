@@ -4,5 +4,5 @@ import { everywhere } from '../../lib/data.js'; import { rank } from '../../lib/
 const n = everywhere.length.toLocaleString('en-US');
 ---
 <Base title="Startup, tech and AI jobs, updated daily" description={`${n} open jobs at funded startups, plus tech, product and AI jobs at other companies. Filter by role, location and funding, then apply.`}>
-  <section class="wrap page"><h1>Startup, tech and AI jobs</h1><p class="sub">{n} open roles. Funded startups come first.</p><Finder hits={rank(everywhere)} /></section>
+  <section class="wrap page"><h1>Startup, tech and AI jobs</h1><p class="sub">{n} open roles. New jobs come first.</p><Finder hits={rank(everywhere)} /></section>
 </Base>

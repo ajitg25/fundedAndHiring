@@ -14,6 +14,7 @@
     "global": "node --env-file-if-exists=.env scripts/global.mjs",
     "startup-jobs": "node --env-file-if-exists=.env scripts/startup-jobs.mjs",
     "tech-jobs": "node --env-file-if-exists=.env scripts/tech-jobs.mjs",
+    "credits": "node scripts/credits.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "site-data": "node scripts/site-data.mjs && node scripts/pages.mjs"
   },

@@ -1,5 +1,6 @@
 // Shared by the page build and the browser, so both rank and describe jobs the same way.
 import { COUNTRIES } from './countries.js';
+import { isLatest } from './fresh.js';
 import { aiRole, groupOf, isProduct } from './roles.js';
 import { titleFit } from './titles.js';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -13,8 +14,10 @@ export const raised = (f) => (f.usd ? `Raised ${money(f.usd)}, ${month(f.month)}
 const age = (d) => Math.max(0, Math.floor((Date.now() - Date.parse(d)) / 864e5));
 const score = (j) => (j.f ? 40 : 0) + Math.max(0, 30 - age(j.p)) + (j.a == null ? 5 : Math.max(0, 30 - j.a / 4));
 
+// Jobs that are new in the last 2 days, then the rest.
+export const rank = (list, now = Date.now()) => [true, false].flatMap((fresh) => mix(list.filter((j) => isLatest(j, now) === fresh)));
 // Funded startups first. Each company's best job before its second, so nobody fills the list.
-export function rank(list) {
+function mix(list) {
   const home = order(list.filter((j) => !j.n)); const abroad = order(list.filter((j) => j.n));
   // Alternate the two, so the top of the list shows both funded startups and jobs abroad.
   return Array.from({ length: Math.max(home.length, abroad.length) }, (_, i) => [home[i], abroad[i]]).flat().filter(Boolean);
@@ -42,4 +45,4 @@ export const fit = (first, ...parts) => parts.filter(Boolean).reduce((s, p) => (
 const code = Object.fromEntries(Object.entries(COUNTRIES).map(([k, v]) => [v, k]));
 const place = (j, where) => (where === 'India' ? !j.n : code[where] ? j.n === code[where] : !j.n && j.m === where);
 export const abroad = (g) => ({ t: g.t, c: g.c, n: g.n, m: `Remote, ${COUNTRIES[g.n]}`, r: isProduct(g.t) ? 'Product management' : aiRole(g.t),
-  p: g.p, x: g.x, pay: g.pay, u: g.u, src: 'Indeed', d: g.a ? { url: g.a, label: 'Careers page' } : null });
+  p: g.p, x: g.x, pay: g.pay, ...(g.seen && { seen: g.seen }), u: g.u, src: 'Indeed', d: g.a ? { url: g.a, label: 'Careers page' } : null });

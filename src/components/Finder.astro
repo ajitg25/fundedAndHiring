@@ -14,6 +14,6 @@ const ticks = [['funded', 'Funded since 2024'], ['direct', 'Direct apply link'],
   <label>Location<select name="city"><option value="">Anywhere</option><optgroup label="Countries">{countries.map((c) => <option value={c} selected={c === city}>{c}</option>)}</optgroup><optgroup label="Cities in India">{CITIES.filter((c) => c.name !== 'Remote').map((c) => <option value={c.name} selected={c.name === city}>{c.name}</option>)}</optgroup></select></label>
   <fieldset><legend>Only show</legend>{ticks.map(([n, t]) => <label class="tick"><input type="checkbox" name={n} value="1" checked={n === 'remote' && Boolean(remote)} /><span>{t}</span></label>)}</fieldset>
 </form>
-<div class="bar"><p id="status" role="status">{count(hits.length, 'job')}, best matches first</p><button id="share-jobs" class="btn text">Share this list</button></div>
+<div class="bar"><p id="status" role="status">{count(hits.length, 'job')}, latest first</p><button id="share-jobs" class="btn text">Share this list</button></div>
 <ol id="results">{hits.slice(0, 20).map((j: any) => <JobRow j={j} />)}</ol><button id="more" class="btn line" hidden={hits.length <= 20}>Show 20 more</button>
 <script>import '../scripts/finder.js';</script>

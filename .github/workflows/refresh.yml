@@ -5,12 +5,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: refresh
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,7 +33,7 @@ jobs:
         run: npm run global
         env:
           DATA_API_KEY: ${{ secrets.DATA_API_KEY }}
-      # These two share one spending record, so they run one after the other.
+      # The paid downloads share one amount of credits, so they run one after the other.
       - name: Fetch every role at funded startups
         continue-on-error: true
         run: npm run startup-jobs
@@ -59,6 +60,12 @@ jobs:
       - name: Tell Bing which pages changed
         continue-on-error: true
         run: npm run indexnow
+      - name: Report when 75% of the data credits are used
+        if: always()
+        continue-on-error: true
+        run: npm run credits
+        env:
+          GH_TOKEN: ${{ github.token }}
       # A failed run must still remember what it spent, or the limit could be passed.
       - name: Save the spending record
         if: failure()
