@@ -50,8 +50,8 @@ footer { border-top:1px solid var(--line); padding-block:40px 72px; background:#
 @media (max-width:480px) { .top nav { justify-content:space-between; gap:8px; font-size:clamp(13.5px,4.2vw,16px); white-space:nowrap; overflow-x:auto; } .top nav a[href="/about"] { display:none; } }
 .crumbs a { white-space:nowrap; flex:none; }
 .brand { display:inline-flex; align-items:center; gap:10px; }
-nav .gh { display:inline-flex; align-items:center; gap:6px; }
-@media (max-width:480px) { header.top { position:relative; } .top nav .gh { position:absolute; right:24px; top:20px; } .top nav .gh span { display:none; } }
+nav .gh,nav .coffee { display:inline-flex; align-items:center; gap:6px; } .top nav .coffee { margin-left:-10px; padding-inline:4px; } .top nav .coffee:hover { color:#d93900; }
+@media (max-width:480px) { header.top { position:relative; } .top nav :is(.gh,.coffee) { position:absolute; right:58px; top:20px; } .top nav .coffee { right:20px; margin-left:0; } .top nav .gh span { display:none; } }
 .fresh { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:18px; font-size:15px; color:var(--mute); } .fresh::before { content:''; width:9px; height:9px; border-radius:50%; background:#1a7f4b; } .fresh b { color:var(--ink); }
 /* A slightly bigger menu, with Jobs and Reddit as pills that catch the light. Reddit has its own button orange, dark enough for white text. */
 .top nav { font-size:18px; align-items:center; }
@@ -77,5 +77,5 @@ form .wide { grid-column:1/-1; } form [type=search] { min-height:50px; font-weig
 .front { padding-block:8px 72px; } .front .fresh { margin-top:8px; } .front form { margin-top:18px; }
 @media (max-width:820px) { .front { padding-block:0 72px; } .front h1 { font-size:clamp(28px,8vw,40px); } .front .sub { font-size:15px; } .front form { margin-top:14px; gap:10px; } .front .tick span { padding:7px 11px; font-size:15px; } }
 .answers { margin-top:48px; max-width:68ch; } .answers h2 { font-size:22px; }
-@media (max-width:1040px) { .top nav .rest { display:none; } }
-@media (min-width:481px) and (max-width:900px) { .top { flex-wrap:wrap; gap:4px 16px; } .top nav { flex-wrap:wrap; gap:4px 14px; } }
+@media (max-width:1065px) { .top nav .rest { display:none; } }
+@media (min-width:481px) and (max-width:990px) { .top { flex-wrap:wrap; gap:4px 16px; } .top nav { flex-wrap:wrap; gap:4px 14px; } }
