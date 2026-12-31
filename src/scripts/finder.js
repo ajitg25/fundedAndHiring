@@ -46,7 +46,7 @@ typed.addEventListener('focus', () => load().catch(() => {}), { once: true });
 // On a phone, Enter closes the keyboard so the results can be seen.
 form.addEventListener('submit', (e) => { e.preventDefault(); update(); if (matchMedia('(pointer: coarse)').matches) typed.blur(); });
 more.addEventListener('click', () => { shown += STEP; find(); });
-$('#share-jobs').addEventListener('click', (e) => share(e.currentTarget, { text: `Open jobs: ${status.textContent.split(': ').pop().split(', latest')[0]}.`, url: location.href }));
+$('#share-jobs').addEventListener('click', (e) => share(e.currentTarget, { text: `Open jobs: ${status.textContent.split(': ').pop().split(', latest')[0]}.`, url: `${location.origin}${location.pathname}?${address()}` }));
 // An address with filters describes the whole form, so a shared link shows the same list on any page.
 const params = new URLSearchParams(location.search); const fields = [...form.elements].filter((f) => f.name);
 if (fields.some((f) => params.has(f.name))) {
