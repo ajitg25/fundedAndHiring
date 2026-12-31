@@ -1,0 +1,17 @@
+---
+// The button beside a job list, and the box it opens.
+---
+<button id="alerts-open" class="btn" type="button">Email me new jobs</button>
+<dialog id="alerts" aria-labelledby="alerts-title">
+  <form id="alerts-form" novalidate>
+    <h2 id="alerts-title">Get the 5 newest jobs by email</h2>
+    <p>Plus the startups that just raised money. Free, and you can unsubscribe in one tap.</p>
+    <div class="ask">
+      <label>Your email<input type="email" name="email" autocomplete="email" inputmode="email" maxlength="254" required /></label>
+      <fieldset><legend>How often</legend><label class="tick"><input type="radio" name="often" value="daily" checked /><span>Every day</span></label><label class="tick"><input type="radio" name="often" value="weekly" /><span>Every Monday</span></label></fieldset>
+    </div>
+    <p id="alerts-say" role="status"></p>
+    <div class="controls"><button class="btn" type="submit">Send me jobs</button><button class="btn text" type="button" id="alerts-close">Close</button></div>
+  </form>
+</dialog>
+<script>import '../scripts/alerts.js';</script>

@@ -1,5 +1,5 @@
 ---
-import JobRow from './JobRow.astro';
+import JobRow from './JobRow.astro'; import Alerts from './Alerts.astro';
 import { CITIES, roleLabel } from '../lib/catalog.js';
 import { GROUPS } from '../lib/roles.js';
 import { count, FUNDING } from '../lib/jobs.js';
@@ -16,6 +16,6 @@ const ticks = [['direct', 'Direct apply link'], ['few', '25 or fewer applicants'
   <label>Sort by<select name="sort"><option value="">Latest jobs</option><option value="funding">Newest funding</option></select></label>
   <fieldset><legend>Only show</legend>{ticks.map(([n, t]) => <label class="tick"><input type="checkbox" name={n} value="1" checked={n === 'remote' && Boolean(remote)} /><span>{t}</span></label>)}</fieldset>
 </form>
-<div class="bar"><p id="status" role="status">{count(hits.length, 'job')}, latest first</p><button id="share-jobs" class="btn text">Share this list</button></div>
+<div class="bar"><p id="status" role="status">{count(hits.length, 'job')}, latest first</p><div class="bar-do"><button id="share-jobs" class="btn text">Share this list</button><Alerts /></div></div>
 <ol id="results">{hits.slice(0, 20).map((j: any) => <JobRow j={j} />)}</ol><button id="more" class="btn line" hidden={hits.length <= 20}>Show 20 more</button>
 <script>import '../scripts/finder.js';</script>
