@@ -100,3 +100,9 @@ dialog { width:min(480px,calc(100vw - 32px)); padding:0; border:0; border-radius
 @media (max-width:820px) { #news { grid-template-columns:minmax(0,1fr) 210px; gap:16px; padding:22px 24px; } .news-art { width:300px; margin-bottom:-22px; transform:scale(.7); transform-origin:0 100%; } }
 @media (max-width:560px) { #news { display:block; margin-top:16px; padding:18px; } #news p { font-size:16px; } #news .news-new { position:absolute; right:14px; top:14px; margin:0; } #news h2 { padding-right:58px; font-size:25px; } #news .news-go { display:block; width:100%; margin:14px 0 0; } #news small { margin-top:10px; } .news-art { display:none; } #news-float { left:16px; bottom:52px; } }
 @media (prefers-reduced-motion:reduce) { .news-go::after { display:none; } .slips div { animation:none; transform:translateY(-108px) rotate(-2deg); } .slips div:not(:first-child) { display:none; } #news-float,#alerts[open] { animation:none; } }
+
+/* Feature requests go to X. */
+nav .xme { display:inline-flex; align-items:center; } .wish { margin-top:28px; padding-top:18px; border-top:1px solid var(--line); color:var(--mute); } .wish b { color:var(--ink); }
+@media (max-width:480px) { .top nav .xme { position:absolute; right:94px; top:20px; } }
+/* No room for three icons beside the name. GitHub is still linked on the about page. */
+@media (max-width:350px) { .top nav .gh { display:none; } .top nav .xme { right:58px; } }

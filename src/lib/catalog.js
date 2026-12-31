@@ -20,6 +20,8 @@ export const CITIES = ['Bengaluru', 'Hyderabad', 'Pune', 'Mumbai', 'Chennai', 'D
   .map((name) => ({ kind: 'city', name, short: name, title: name === 'Remote' ? 'Remote AI jobs' : `AI jobs in ${name}`, slug: slug(name === 'Remote' ? 'remote-ai-jobs' : `ai-jobs-in-${name}`) }));
 export const DATA_URL = 'https://mindcase.co';
 export const REPO_URL = 'https://github.com/ajitg25/fundedAndHiring';
+// Feature requests come in as direct messages here.
+export const X_URL = 'https://x.com/unfiltered_ajit';
 export const COFFEE_URL = 'https://buymeacoffee.com/ajit_gupta';
 export const roleLabel = (name) => LABELS[name] ?? name;
 // City and role together, such as "Data scientist jobs in Pune".

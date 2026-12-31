@@ -1,17 +1,17 @@
 ---
-import Base from '../layouts/Base.astro'; import { COFFEE_URL } from '../lib/catalog.js'; const faqs = [
+import Base from '../layouts/Base.astro'; import { COFFEE_URL, X_URL } from '../lib/catalog.js'; const faqs = [
   ['A job link is closed or wrong', 'Try the other link on the same job first. If both fail, send me the job title and company.'],
   ['My startup is missing or has wrong details', 'Send me your website and LinkedIn page, plus a public link that confirms the correct details.'],
   ['Can you refer me or check my application?', 'No. We only link to the original job. The company handles every application.'],
   ['Does it cost anything?', 'No. There is no login and no fee. If anyone asks you to pay for a job listed here, do not pay, and tell me.'],
 ];
 ---
-<Base title="Help and contact" description={`Report a wrong job or funding detail, add your startup, or ask a question about how the site works. You can email me directly.`}>
+<Base title="Help and contact" description={`Request a feature on X, or email me to report a wrong job or funding detail, add your startup, or ask how the site works.`}>
   <section class="wrap page prose"><h1>Help and contact</h1>
-    <p class="big">I'm Ajit, and I run this site. The quickest way to reach me is by email.</p>
-    <div class="controls"><a class="btn" href="mailto:ajitg131@gmail.com">ajitg131@gmail.com</a></div>
+    <p class="big">I'm Ajit, and I run this site. Want a new feature? Send me a DM on X. For anything else, email me.</p>
+    <div class="controls"><a class="btn" href={X_URL} target="_blank" rel="noopener">Request a feature on X</a><a class="btn line" href="mailto:ajitg131@gmail.com">ajitg131@gmail.com</a></div>
     <h2>Common questions</h2>
-    <dl>{faqs.map(([q, a]) => <><dt>{q}</dt><dd>{a}</dd></>)}</dl>
+    <dl><dt>How do I request a feature?</dt><dd>Open <a href={X_URL} target="_blank" rel="noopener">my X profile</a>, tap the message icon and tell me what you need. No X account? Email me.</dd>{faqs.map(([q, a]) => <><dt>{q}</dt><dd>{a}</dd></>)}</dl>
     <p>The site is free for everyone. If it helped you, you can <a href={COFFEE_URL} target="_blank" rel="noopener">buy me a coffee</a>.</p>
     <p>Want to know how jobs are matched and ranked? Read <a href="/about">how it works</a>.</p>
   </section>
