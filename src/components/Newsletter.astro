@@ -9,7 +9,7 @@ const slips = [...hits.filter((j: any) => j.f), ...hits].filter((j: any, i: numb
 <section id="news" aria-labelledby="news-title">
   <div class="news-text"><p class="news-new">New</p><h2 id="news-title">New jobs, straight to your inbox</h2>
     <p>No need to check the site every day. Pick your roles, and we email you when a new job matches.</p>
-    <button class="news-go" type="button" data-news>Subscribe free</button><small>Daily or every Monday. Unsubscribe any time.</small></div>
+    <button class="news-go" type="button" data-news>Subscribe free</button><small><b id="news-count" hidden></b>Daily or every Monday. Unsubscribe any time.</small></div>
   <div class="news-art" aria-hidden="true"><div class="slips">{slips.map((j: any) => <div><b>{j.t}</b><span>{j.f ? raised(j.f) : j.c}</span></div>)}</div>
     <svg viewBox="0 0 260 120" preserveAspectRatio="none"><path d="M0 0 130 70 260 0v110a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10z" fill="#fff"/><path d="M4 118 104 56M256 118 156 56" stroke="#cdd4e6" stroke-width="2.5" fill="none"/><path d="M0 0 130 70 260 0" stroke="#cdd4e6" stroke-width="2.5" fill="none"/></svg></div>
 </section>

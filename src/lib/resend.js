@@ -36,6 +36,8 @@ export function resend(key, fetcher = fetch, wait = sleep) {
   };
   return {
     call, setup,
+    // People are only added after they confirm, so everyone here who has not left is a subscriber.
+    count: async () => (await all('/contacts')).filter((c) => !c.unsubscribed).length,
     // Saves what someone chose. Works for new people, and for people who left before.
     async join(email, often, roles) {
       const about = { unsubscribed: false, properties: { [CHOICE]: `${often}:${roles}` } };

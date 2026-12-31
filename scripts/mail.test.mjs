@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { ALERT_GROUPS, confirmMail, forPerson, jobsMail, markRounds, pickJobs, pickRounds } from '../src/lib/mail.js';
 import { FIELDS, LIST, resend } from '../src/lib/resend.js';
 import { onRequestPost as subscribe, readSignup } from '../functions/api/subscribe.js';
+import { onRequestGet as subscribers } from '../functions/api/subscribers.js';
 import { onRequestPost as confirm } from '../functions/api/confirm.js';
 const now = '2026-12-31T04:00:00Z'; const ago = (h) => new Date(Date.parse(now) - h * 36e5).toISOString();
 const DEV = 'software-engineer'; const PM = 'product-management';
@@ -14,6 +15,12 @@ test('the daily email has 5 jobs found today, one per company', () => {
   const list = [...'ABCDEF'].map((c) => job(c)).concat(job('A', { u: 'https://x.test/2' }), job('Old', { seen: ago(23) }), job('Unseen', { seen: undefined }), job('Bad', { u: 'javascript:alert(1)' }));
   const got = pickJobs(list, 'daily', [DEV], now).map((j) => j.c);
   assert.equal(got.length, 5); assert.equal(new Set(got).size, 5); assert.ok(!got.some((c) => ['Old', 'Unseen', 'Bad'].includes(c)));
+});
+test('a daily email needs a job in a chosen role that was found that same day', () => {
+  const late = '2026-12-30T15:00:00Z'; const next = '2026-12-31T03:00:00Z'; // 12 hours apart, but two different days
+  const list = [job('Yesterday', { seen: late, p: '2026-12-30' }), job('Today', { r: 'Design', seen: next, p: '2026-12-31' })];
+  assert.deepEqual(pickJobs(list, 'daily', [DEV], late).map((j) => j.c), ['Yesterday']);
+  assert.deepEqual(pickJobs(list, 'daily', [DEV], next), []); assert.deepEqual(pickJobs(list, 'daily', ['design'], next).map((j) => j.c), ['Today']);
 });
 test('the weekly email covers jobs posted in 7 days', () => assert.deepEqual(pickJobs([job('A', { p: '2026-12-26', seen: undefined }), job('B', { p: '2026-12-10' })], 'weekly', [DEV], now).map((j) => j.c), ['A']));
 test('a round is new only the first time we see it', () => {
@@ -85,6 +92,12 @@ test('only people with new jobs get an email, once a day, weekly readers on Mond
   assert.equal((await api.sendDay({ write, mail, today, monday: false })).already, true); assert.equal(db.mails.length, 1);
   await api.join('dev+1@x.com', 'daily', PM); await api.join('gone@x.com', 'daily', DEV);
   assert.equal((await api.sendDay({ write, mail, today: tomorrow, monday: true })).sent, 2); assert.deepEqual(db.mails[0].to.sort(), ['gone@x.com', 'week@x.com']); assert.equal(db.people.length, 113);
+});
+test('the subscriber count leaves out people who unsubscribed, and is reused', async () => {
+  const { api, db } = fake(); for (let i = 0; i < 103; i++) await api.join(`p${i}@x.com`, 'daily', DEV); db.people[0].unsubscribed = true;
+  const kept = new Map(); const cache = { match: async (k) => kept.get(k.url)?.clone(), put: async (k, r) => { kept.set(k.url, r); } }; const jobs = [];
+  const get = async () => (await subscribers({ request: new Request('https://a.test/api/subscribers?x=1'), env: {}, waitUntil: (p) => jobs.push(p) }, { api, cache })).json();
+  assert.deepEqual(await get(), { subscribers: 102 }); await Promise.all(jobs); db.people[1].unsubscribed = true; assert.deepEqual(await get(), { subscribers: 102 });
 });
 test("yesterday's jobs do not stay in an email with fewer jobs today", async () => {
   const { api, db } = fake(); await api.setup(); await api.join('a@x.com', 'daily', DEV);

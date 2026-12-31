@@ -2,8 +2,10 @@
 import { roleLabel, slug } from './catalog.js';
 import { GROUPS } from './roles.js';
 import { rank, raised, money, month, applicants, posted, raisedSince } from './jobs.js';
-const HOUR = 36e5; const HOURS = { daily: 20, weekly: 7 * 24 };
-const since = (iso, hours, now) => +new Date(now) - Date.parse(iso) <= hours * HOUR;
+const since = (iso, days, now) => +new Date(now) - Date.parse(iso) <= days * 864e5;
+// The same calendar day as the daily update, which runs on India time.
+const day = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+const sameDay = (iso, now) => Boolean(iso) && day(iso) === day(now);
 // Braces are removed because Resend fills in {{{names}}} it finds in the text.
 const esc = (s) => String(s ?? '').replace(/[{}]/g, '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const link = (u) => (/^https?:\/\//i.test(u ?? '') ? esc(u) : null);
@@ -16,20 +18,20 @@ export const readRoles = (codes) => ROLES.filter((r) => codes.includes(r.code)).
 const names = (codes) => ROLES.filter((r) => codes.includes(r.code));
 export const say = (codes) => names(codes).map((r) => r.label).join('; ');
 
-// Only jobs in the chosen roles, one per company. Daily: jobs we first found this morning. Weekly: jobs posted in the last 7 days.
+// Only jobs in the chosen roles, one per company. Daily: only jobs we first found today, so a day without a match means no email. Weekly: jobs posted in the last 7 days.
 export function pickJobs(all, often, codes, now = Date.now(), most = 5) {
   const companies = new Set(); const roles = new Set(names(codes).map((r) => r.name));
-  return rank(all.filter((j) => roles.has(j.r) && link(j.d?.url ?? j.u) && since(often === 'daily' ? j.seen : j.p, HOURS[often], now)), now)
+  return rank(all.filter((j) => roles.has(j.r) && link(j.d?.url ?? j.u) && (often === 'daily' ? sameDay(j.seen, now) : since(j.p, 7, now))), now)
     .filter((j) => !companies.has(j.c) && companies.add(j.c)).slice(0, most);
 }
-export const pickRounds = (recent, often, now = Date.now()) => recent.filter((r) => since(r.seen, HOURS[often], now))
+export const pickRounds = (recent, often, now = Date.now()) => recent.filter((r) => (often === 'daily' ? sameDay(r.seen, now) : since(r.seen, 7, now)))
   .sort((a, b) => b.month.localeCompare(a.month) || (b.usd ?? 0) - (a.usd ?? 0)).slice(0, 5);
 
 // Remembers every round, so only rounds we had not seen before count as new. Old rounds added late are not news.
 export function markRounds(memory, rounds, now) {
   const key = (r) => `${r.id}|${r.month}`; const known = new Set(memory?.known);
   const fresh = memory ? rounds.filter((r) => !known.has(key(r)) && r.month >= raisedSince(3, now)).map((r) => ({ ...r, seen: now })) : [];
-  return { known: [...new Set([...known, ...rounds.map(key)])].sort(), recent: [...(memory?.recent ?? []).filter((r) => since(r.seen, 8 * 24, now)), ...fresh] };
+  return { known: [...new Set([...known, ...rounds.map(key)])].sort(), recent: [...(memory?.recent ?? []).filter((r) => since(r.seen, 8, now)), ...fresh] };
 }
 
 const INK = '#1d2a6b'; const MUTE = '#59608a';

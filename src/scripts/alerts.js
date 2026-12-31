@@ -19,6 +19,10 @@ const float = $('#news-float'); const store = { get: () => { try { return localS
 let quiet = Boolean(store.get()); const hush = () => { quiet = true; float.hidden = true; store.set(); };
 new IntersectionObserver(([e]) => { float.hidden = quiet || e.isIntersecting || e.boundingClientRect.top > 0; }).observe($('#news'));
 $('#news-hide').addEventListener('click', hush);
+// The count stays hidden if it cannot be loaded.
+fetch('/api/subscribers').then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!d?.subscribers) return; const n = $('#news-count'); n.textContent = `${d.subscribers.toLocaleString('en-US')} subscriber${d.subscribers === 1 ? '' : 's'}`; n.hidden = false;
+}).catch(() => {});
 $('#alerts-close').addEventListener('click', () => box.close());
 // A tap outside the box closes it.
 box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
