@@ -8,3 +8,8 @@ dist/
 .dev.vars
 /data/
 .DS_Store
+# Launch videos: only the finished ones are public. Sources hold private screenshots.
+/launch-video/*
+!/launch-video/FINAL/
+/launch-video/FINAL/*
+!/launch-video/FINAL/*.mp4
