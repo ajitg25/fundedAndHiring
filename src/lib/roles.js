@@ -23,7 +23,7 @@ export const aiRole = (title) => realRole(title, first(AI_RULES, title) ?? (AI_B
 
 // Titles about selling, marketing or hiring stay business jobs, even when they mention cloud or software.
 const NOT_TECH = /\bsales\b|marketing|business develop|recruit|talent|cloud kitchen/i;
-const HARDWARE = [[/mechanical|electrical|electronics|embedded|firmware|hardware|\bcivil\b|avionics|aerospace|mechatronic|robotics|\bpcb\b|\bvlsi\b|structural|propulsion|battery|thermal|\bcnc\b|instrumentation|(design|process|production|quality|site|service|test bench) engineer|manufactur|fabrication|casting|machinist|\bfitter\b|technician|sheet metal|\bnvh\b|\begse\b|\baxle\b|\brf\b|optical|cryogenic|satellite|astrodynamics|vehicle|powertrain|\bcfd\b|\bbrake|dynamics|\buav\b|chemical|\bmaterials\b|space systems|spacecraft|\bfpga\b|\basic\b|\brtl\b|sensor|radar|\bcad\b|solidworks/i, 'Hardware and manufacturing']];
+const HARDWARE = [[/mechanical|electrical|electronics|embedded|firmware|hardware|\bcivil\b|avionics|aerospace|mechatronic|robotics|\bpcb\b|\bvlsi\b|structural|propulsion|battery|thermal|\bcnc\b|instrumentation|(design|process|production|quality|site|service|test bench) engineer|manufactur|fabrication|casting|machinist|\bfitter\b|technician|sheet metal|\bnvh\b|\begse\b|\baxle\b|\brf\b|optical|cryogenic|satellite|astrodynamics|vehicle|powertrain|\bcfd\b|\bbrake|dynamics|\buav\b|chemical|\bmaterials\b|space systems|spacecraft|\bfpga\b|\basic\b|\brtl\b|sensor|radar|\bcad\b|solidworks|(signal|power) integrity|physical design|\banalog\b|\bsilicon\b/i, 'Hardware and manufacturing']];
 const TECH = [
   [/\bandroid\b|\bios\b|flutter|react native|\bmobile (app|dev|engineer|application)/i, 'Mobile'],
   [/front[- ]?end|full[- ]?stack|\breact\b|angular|\bvue\b|\bui (developer|engineer)|web developer|\bmern\b|next\.?js|javascript/i, 'Frontend and full stack'],
@@ -59,7 +59,7 @@ const NEARBY = [
   [/\bqa\b|\bsdet\b|engineer in test|quality engineer|test(ing)? (automation )?engineer|test automation/i, 'QA and testing'],
   [/devops|\bsre\b|site reliability/i, 'DevOps and cloud'],
   [/support engineer/i, 'Customer success'],
-  [/(?<!(data|text) )\bmining|\bconstruction engineer|metocean|manufactur|firmware|\brtl\b|\bfpga\b|(?<!(speech|voice|audio|text) )\bsynthesis|physical design|analog|(verification|emulation) engineer|semiconductor/i, 'Hardware and manufacturing'],
+  [/(?<!(data|text) )\bmining|\bconstruction engineer|metocean|manufactur|firmware|\brtl\b|\bfpga\b|(?<!(speech|voice|audio|text) )\bsynthesis|physical design|analog|(verification|emulation) engineer|semiconductor|(signal|power) integrity|hardware engineer/i, 'Hardware and manufacturing'],
 ];
 const TEACHES = [[/faculty|teacher|professor|lecturer|instructor|trainer|tutor|mentor|curriculum|annotat|data (collection|associate)|transcript|language specialist|benchmarking|for ai (data )?training/i, 'AI training and annotation']];
 const ML_WORK = /machine learning|deep learning|reinforcement learning|\bML\b|member (of )?technical staff|\b(tech|technical) lead\b|full[- ]?stack|python|(\bAI|artificial intelligence)( \(AI\))? intern/i;

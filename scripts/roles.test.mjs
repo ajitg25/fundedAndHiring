@@ -79,3 +79,7 @@ test('other AI roles lose only the clear misfits', () => {
     ['AI Engineer (Video Analytics)', 'Computer vision', 'Computer vision'], ['AI Training Video Editor', 'AI training and annotation', 'AI training and annotation'], ['Video Editor', 'Marketing and growth', 'Marketing and growth']];
   assert.deepEqual(cases.map(([t, r]) => realRole(t, r)), cases.map((c) => c[2]));
 });
+test('chip and circuit engineers are hardware, not software', () => {
+  for (const t of ['PMTS-Signal/Power Integrity Engineer', 'Signal Integrity/Power Integrity Engineer', 'Physical Design Lead', 'Analog Design Engineer']) assert.equal(roleOf(t), 'Hardware and manufacturing', t);
+  assert.equal(roleOf('Software Engineer-Industrial Software & Semiconductor Equipment'), 'Software engineer'); assert.equal(roleOf('Product Design Lead'), 'Design');
+});
