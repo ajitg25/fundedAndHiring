@@ -1,5 +1,5 @@
 ---
-import JobRow from './JobRow.astro'; import Alerts from './Alerts.astro';
+import JobRow from './JobRow.astro'; import Newsletter from './Newsletter.astro';
 import { CITIES, roleLabel } from '../lib/catalog.js';
 import { GROUPS } from '../lib/roles.js';
 import { count, FUNDING } from '../lib/jobs.js';
@@ -8,6 +8,7 @@ const { hits, role = '', city = '', remote = '', funded = 'all' } = Astro.props;
 const countries = ['India', ...Object.values(COUNTRIES)].sort();
 const ticks = [['direct', 'Direct apply link'], ['few', '25 or fewer applicants'], ['fresher', 'Entry level'], ['remote', 'Remote']];
 ---
+<Newsletter hits={hits} />
 <form id="finder" role="search">
   <label class="wide">Search by job title or company<input type="search" name="q" placeholder="e.g. product manager, or a startup's name" autocomplete="off" enterkeyhint="search" maxlength="80" /></label>
   <label class="half">Role<select name="role"><option value="">Any role</option>{GROUPS.map((g) => <optgroup label={g.name}><option value={g.name} selected={g.name === role}>All {g.name.replace(/^[A-Z](?=[a-z])/, (l) => l.toLowerCase())}</option>{g.roles.map((r) => <option value={r} selected={r === role}>{roleLabel(r)}</option>)}</optgroup>)}</select></label>
@@ -16,6 +17,6 @@ const ticks = [['direct', 'Direct apply link'], ['few', '25 or fewer applicants'
   <label>Sort by<select name="sort"><option value="">Latest jobs</option><option value="funding">Newest funding</option></select></label>
   <fieldset><legend>Only show</legend>{ticks.map(([n, t]) => <label class="tick"><input type="checkbox" name={n} value="1" checked={n === 'remote' && Boolean(remote)} /><span>{t}</span></label>)}</fieldset>
 </form>
-<div class="bar"><p id="status" role="status">{count(hits.length, 'job')}, latest first</p><div class="bar-do"><button id="share-jobs" class="btn text">Share this list</button><Alerts /></div></div>
+<div class="bar"><p id="status" role="status">{count(hits.length, 'job')}, latest first</p><button id="share-jobs" class="btn text">Share this list</button></div>
 <ol id="results">{hits.slice(0, 20).map((j: any) => <JobRow j={j} />)}</ol><button id="more" class="btn line" hidden={hits.length <= 20}>Show 20 more</button>
 <script>import '../scripts/finder.js';</script>
