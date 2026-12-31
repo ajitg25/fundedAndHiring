@@ -17,10 +17,10 @@ const names = (codes) => ROLES.filter((r) => codes.includes(r.code));
 export const say = (codes) => names(codes).map((r) => r.label).join('; ');
 
 // Only jobs in the chosen roles, one per company. Daily: jobs we first found this morning. Weekly: jobs posted in the last 7 days.
-export function pickJobs(all, often, codes, now = Date.now()) {
+export function pickJobs(all, often, codes, now = Date.now(), most = 5) {
   const companies = new Set(); const roles = new Set(names(codes).map((r) => r.name));
   return rank(all.filter((j) => roles.has(j.r) && link(j.d?.url ?? j.u) && since(often === 'daily' ? j.seen : j.p, HOURS[often], now)), now)
-    .filter((j) => !companies.has(j.c) && companies.add(j.c)).slice(0, 5);
+    .filter((j) => !companies.has(j.c) && companies.add(j.c)).slice(0, most);
 }
 export const pickRounds = (recent, often, now = Date.now()) => recent.filter((r) => since(r.seen, HOURS[often], now))
   .sort((a, b) => b.month.localeCompare(a.month) || (b.usd ?? 0) - (a.usd ?? 0)).slice(0, 5);
@@ -49,17 +49,32 @@ export function confirmMail(url, often, codes) {
 <p style="margin:0 0 20px">You asked Funded &amp; Hiring to email you ${when} when there are new jobs in: <b>${esc(roles)}</b>.</p>${button(esc(url), 'Yes, send me jobs')}`, 'Did not ask for this? Ignore this email and you will not hear from us again. The link works for 7 days.'),
   text: `You asked Funded & Hiring to email you ${when} when there are new jobs in: ${roles}.\n\nConfirm your email: ${url}\n\nDid not ask for this? Ignore this email. The link works for 7 days.` };
 }
+// Resend fills these in for each person. See FIELDS in resend.js.
+const field = (name) => `{{{contact.${name}}}}`;
+// The same email for everyone. Empty fields show nothing.
+export const jobsMail = (base) => ({
+  subject: field('fh_subject'),
+  html: shell('New jobs in your roles.', `${field('fh_rounds')}${field('fh_heading')}${[1, 2, 3, 4, 5].map((n) => field(`fh_job${n}`)).join('')}<p style="margin:24px 0 0">${button(`${base}/jobs`, 'See all jobs')}</p>`,
+    `Check each listing for location and work permit rules, and never pay to apply. To change your roles, sign up again at ${a(base, 'Funded &amp; Hiring')}. <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${MUTE}">Unsubscribe</a>`),
+  text: `${field('fh_subject')}\n\nSee all new jobs: ${base}/jobs\n\nUnsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}`,
+});
+// Resend keeps at most 2,048 bytes in a field.
+const fits = (html) => new TextEncoder().encode(html).length <= 2048;
+
+// One person's part of the email, or null when there are no new jobs in their roles.
 // `pages` is the startups that have a page, with their number of open jobs.
-export function jobsMail({ jobs, rounds, pages, often, codes, base }) {
+export function forPerson({ all, recent, pages, often, codes, base, now = Date.now() }) {
   const job = (j) => item(a(link(j.d?.url ?? j.u), esc(j.t)), `${j.s ? a(`${base}/startups/${esc(j.s)}`, esc(j.c)) : esc(j.c)}, ${esc(j.m ?? 'India')}`,
     `<div style="font-size:14px">${[j.f && `<b>${esc(raised(j.f))}</b>`, j.pay && `<b>${esc(j.pay)}</b>`, j.a != null && applicants(j.a), j.p && posted(j.p)].filter(Boolean).join(' &middot; ')}</div>`);
+  const jobs = pickJobs(all, often, codes, now, 20).map((j) => ({ j, html: job(j) })).filter((x) => fits(x.html)).slice(0, 5);
+  if (!jobs.length) return null;
   const round = (r) => {
     const open = pages.get(r.id); const n = open === 1 ? '1 open job' : `${open} open jobs`;
-    return item(open === undefined ? esc(r.name) : a(`${base}/startups/${esc(r.id)}`, esc(r.name)), [r.usd ? `Raised ${money(r.usd)}` : 'Raised an undisclosed amount', month(r.month), r.sector && esc(r.sector), open > 0 && n].filter(Boolean).join(' &middot; '));
+    return `<p style="margin:8px 0">${open === undefined ? esc(r.name) : a(`${base}/startups/${esc(r.id)}`, esc(r.name))}: ${[r.usd ? `raised ${money(r.usd)}` : 'raised an undisclosed amount', month(r.month), open > 0 && n].filter(Boolean).join(', ')}</p>`;
   };
-  const n = jobs.length; const first = `${jobs[0].t} at ${jobs[0].c}`.replace(/[{}\r\n]/g, '');
-  const title = `${n} new job${n === 1 ? '' : 's'} for you ${often === 'daily' ? 'today' : 'this week'}`;
-  const body = `${rounds.length ? heading('Newly funded startups') + rounds.map(round).join('') : ''}${heading(title)}${jobs.map(job).join('')}<p style="margin:24px 0 0">${button(`${base}/jobs`, 'See all jobs')}</p>`;
-  return { subject: `${title}: ${first}`.slice(0, 120), html: shell(rounds.length ? `Newly funded: ${esc(rounds.map((r) => r.name).join(', '))}` : 'The newest jobs we found.', body,
-    `Check each listing for location and work permit rules, and never pay to apply. You chose: ${esc(say(codes))}. To change your roles, sign up again at ${a(base, 'Funded &amp; Hiring')}. <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${MUTE}">Unsubscribe</a>`) };
+  let rounds = '';
+  for (const r of pickRounds(recent, often, now)) { const next = (rounds || heading('Newly funded startups')) + round(r); if (fits(next)) rounds = next; }
+  const n = jobs.length; const title = `${n} new job${n === 1 ? '' : 's'} for you ${often === 'daily' ? 'today' : 'this week'}`; const { t, c } = jobs[0].j;
+  return { fh_subject: `${title}: ${t} at ${c}`.replace(/[{}\r\n]/g, '').slice(0, 120), fh_heading: `${heading(title)}<p style="margin:4px 0 0;font-size:14px;color:${MUTE}">Your roles: ${esc(say(codes))}</p>`, fh_rounds: rounds,
+    ...Object.fromEntries(jobs.map((x, i) => [`fh_job${i + 1}`, x.html])) };
 }

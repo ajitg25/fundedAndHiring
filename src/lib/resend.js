@@ -1,8 +1,11 @@
 // The few Resend calls we need. Used by the website's functions and by scripts/mail.mjs.
 export const FROM = 'Funded & Hiring <fundedandhiring@ajitgupta.online>';
-// Resend sends one email to a whole list, so there is one list for each choice of roles. Its name holds that choice.
-export const listName = (often, codes) => `FH ${often}: ${codes.join()}`;
-export const readName = (name) => { const [, often, codes] = /^FH (daily|weekly): ([a-z0-9,-]+)$/.exec(name) ?? []; return often ? { often, codes: codes.split(',') } : null; };
+// Resend's free plan allows 3 lists and sends one email to a whole list. So one list holds everyone who has new jobs today,
+// and each person's own jobs are saved in their contact fields, which Resend fills into their copy.
+export const LIST = 'Funded & Hiring today';
+const CHOICE = 'fh_choice'; // such as "daily:mobile,design"
+export const FIELDS = ['fh_subject', 'fh_heading', 'fh_rounds', 'fh_job1', 'fh_job2', 'fh_job3', 'fh_job4', 'fh_job5'];
+export const readChoice = (text) => { const [, often, codes] = /^(daily|weekly):([a-z0-9,-]+)$/.exec(text ?? '') ?? []; return often ? { often, codes: codes.split(',') } : null; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function resend(key, fetcher = fetch, wait = sleep) {
@@ -25,36 +28,44 @@ export function resend(key, fetcher = fetch, wait = sleep) {
       after = data.data.at(-1).id;
     }
   };
+  // Makes the list and the fields if they are missing, and returns the list's id.
+  const setup = async () => {
+    const have = new Set((await all('/contact-properties')).map((p) => p.key));
+    for (const name of [CHOICE, ...FIELDS]) if (!have.has(name)) await call('POST', '/contact-properties', { key: name, type: 'string', fallback_value: '' });
+    return (await all('/segments')).find((s) => s.name === LIST)?.id ?? (await call('POST', '/segments', { name: LIST })).data.id;
+  };
   return {
-    call,
-    // Puts someone on the list for their roles and takes them off any other. Works for new people, and for people who left before.
+    call, setup,
+    // Saves what someone chose. Works for new people, and for people who left before.
     async join(email, often, roles) {
-      const name = listName(often, roles.split(',')); const at = `/contacts/${encodeURIComponent(email)}`;
-      const id = (await all('/segments')).find((s) => s.name === name)?.id ?? (await call('POST', '/segments', { name })).data.id;
-      const known = await call('PATCH', at, { unsubscribed: false }, [404]);
-      if (!known.ok) await call('POST', '/contacts', { email, unsubscribed: false });
-      const on = known.ok ? await all(`${at}/segments`) : [];
-      if (!on.some((s) => s.id === id)) await call('POST', `${at}/segments/${id}`);
-      for (const s of on) if (s.id !== id && readName(s.name)) await call('DELETE', `${at}/segments/${s.id}`, undefined, [404]);
+      const about = { unsubscribed: false, properties: { [CHOICE]: `${often}:${roles}` } };
+      const known = await call('PATCH', `/contacts/${encodeURIComponent(email)}`, about, [404]);
+      if (!known.ok) await call('POST', '/contacts', { email, ...about });
     },
-    // Sends the day's emails. `write` returns null when a list has no new jobs. One list failing does not stop the others.
-    async sendDay({ write, today, monday }) {
-      const done = { sent: 0, noNewJobs: 0, empty: 0, already: 0, failed: 0 };
-      const old = Date.parse(today) - 2 * 864e5;
-      const before = new Set((await all('/broadcasts', (l) => Date.parse(l.at(-1).created_at) < old)).map((b) => `${b.segment_id} ${b.name}`));
-      for (const { id, name } of await all('/segments')) {
-        const list = readName(name); if (!list || (list.often === 'weekly' && !monday)) continue;
-        // The name holds the date, so running this twice in a day never sends twice.
-        const title = `${today} ${name}`; if (before.has(`${id} ${title}`)) { done.already += 1; continue; }
-        const mail = write(list.often, list.codes); if (!mail) { done.noNewJobs += 1; continue; }
+    // Sends the day's emails. `write` returns a person's fields, or null when they have no new jobs.
+    async sendDay({ write, mail, today, monday }) {
+      const done = { sent: 0, noNewJobs: 0, notToday: 0, failed: 0 }; const name = `${LIST} ${today}`; const old = Date.parse(today) - 2 * 864e5;
+      // The name holds the date, so running this twice in a day never sends twice.
+      if ((await all('/broadcasts', (l) => Date.parse(l.at(-1).created_at) < old)).some((b) => b.name === name)) return { ...done, already: true };
+      const list = await setup(); const ready = new Set(); const made = new Map();
+      for (const { id, unsubscribed } of await all('/contacts')) {
+        if (unsubscribed) continue;
         try {
-          const { data: people } = await call('GET', `/segments/${id}/contacts?limit=1`); if (!people.data.length) { done.empty += 1; continue; }
-          // The delay gives the website time to publish the pages the email links to.
-          await call('POST', '/broadcasts', { segment_id: id, from: FROM, name: title, ...mail, send: true, scheduled_at: 'in 15 min' }); done.sent += 1;
-        } catch (e) { console.error(name, e.message); done.failed += 1; }
-        await wait(250);
+          const saved = (await call('GET', `/contacts/${id}`)).data.properties?.[CHOICE]; const text = saved?.value ?? saved; const choice = readChoice(text);
+          if (!choice || (choice.often === 'weekly' && !monday)) { done.notToday += 1; continue; }
+          if (!made.has(text)) made.set(text, write(choice.often, choice.codes));
+          const fields = made.get(text); if (!fields) { done.noNewJobs += 1; continue; }
+          await call('PATCH', `/contacts/${id}`, { properties: Object.fromEntries(FIELDS.map((f) => [f, fields[f] ?? ''])) }); ready.add(id);
+        } catch (e) { console.error('one person skipped:', e.message); done.failed += 1; }
       }
-      return done;
+      // Anyone left on the list from yesterday would get old jobs, so if they cannot be taken off, nothing is sent.
+      const on = new Set((await all(`/segments/${list}/contacts`)).map((c) => c.id));
+      for (const id of on) if (!ready.has(id)) await call('DELETE', `/contacts/${id}/segments/${list}`, undefined, [404]);
+      for (const id of ready) if (!on.has(id)) await call('POST', `/contacts/${id}/segments/${list}`);
+      if (!ready.size) return done;
+      // The delay gives the website time to publish the pages the email links to.
+      await call('POST', '/broadcasts', { segment_id: list, from: FROM, name, ...mail, send: true, scheduled_at: 'in 15 min' });
+      return { ...done, sent: ready.size };
     },
   };
 }
