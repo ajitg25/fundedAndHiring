@@ -2,7 +2,7 @@
 import { COUNTRIES } from './countries.js';
 import { isLatest } from './fresh.js';
 import { aiRole, groupOf, isProduct } from './roles.js';
-import { titleFit } from './titles.js';
+import { companyFit, titleFit } from './titles.js';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const month = (m) => (m ? `${MONTHS[+m.slice(5, 7) - 1] ?? ''} ${m.slice(0, 4)}`.trim() : '');
 export const money = (n) => (n >= 1e9 ? `$${+(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `$${+(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`);
@@ -31,19 +31,27 @@ function order(list) {
 const filter = (jobs, q) => jobs.filter((j) => (!q.role || j.r === q.role || groupOf(j.r) === q.role) && (!q.city || place(j, q.city))
   && (!q.funded || q.funded === 'all' || j.f) && (!q.remote || Boolean(j.n) || j.m === 'Remote') && (!q.direct || j.d) && (!q.few || (j.a != null && j.a <= 25))
   && (!q.fresher || ['Internship', 'Entry level'].includes(j.x)));
-// `q.q` is the job title a person typed. Titles with those exact words come first.
-export function search(jobs, q) {
-  const left = filter(jobs, q); const fits = titleFit(q.q);
-  if (!fits) return rank(left);
-  const scored = left.map((j) => [j, fits(j.t)]);
-  return [2, 1].flatMap((n) => rank(scored.filter(([, s]) => s === n).map(([j]) => j)));
+// `q.q` is the job title or company a person typed. A whole company name comes first, then exact words in the title,
+// then looser titles, then companies whose name starts with those words. Loose company matches only show when nothing else does.
+function scan(jobs, q) {
+  const left = filter(jobs, q); const title = titleFit(q.q);
+  if (!title) return { hits: rank(left), sure: true };
+  const company = companyFit(q.q);
+  const scored = left.map((j) => { const t = title(j.t); const c = company(j.c, j.t); return { j, named: c === 3, tier: c === 3 ? 4 : t === 2 ? 3 : t ? 2 : c === 2 ? 1 : c ? 0 : -1 }; });
+  const pick = (n) => rank(scored.filter((s) => s.tier === n).map((s) => s.j));
+  const hits = [4, 3, 2, 1].flatMap(pick);
+  return { hits: hits.length ? hits : pick(0), sure: hits.length > 0, named: scored.some((s) => s.named) };
 }
-// Funding is not known everywhere, so a search that no funded startup matches shows the other companies instead of nothing.
+export const search = (jobs, q) => scan(jobs, q).hits;
+// Funding is not known everywhere, so a search that no funded startup matches shows every company instead of nothing.
+// So does the exact name of a company that is not one of them. `wider` says why: 'none' or 'name'.
 export function searchWide(jobs, q) {
-  const hits = search(jobs, q);
-  if (hits.length || !q.funded || q.funded === 'all') return { hits, others: false };
-  const rest = search(jobs, { ...q, funded: 'all' });
-  return { hits: rest, others: rest.length > 0 };
+  const got = scan(jobs, q);
+  if (!q.funded || q.funded === 'all' || got.named) return { hits: got.hits, wider: null };
+  const all = scan(jobs, { ...q, funded: 'all' });
+  if (all.named) return { hits: all.hits, wider: 'name' };
+  if (got.hits.length && (got.sure || !all.sure)) return { hits: got.hits, wider: null };
+  return { hits: all.hits, wider: all.hits.length ? 'none' : null };
 }
 // Search result descriptions: add each part only while the text stays under 156 characters.
 export const fit = (first, ...parts) => parts.filter(Boolean).reduce((s, p) => (s.length + p.length <= 156 ? s + p : s), first);

@@ -1,4 +1,4 @@
-// Reads what a person typed and says how well a job title fits it.
+// Reads what a person typed and says how well a job title or a company name fits it.
 // Different spellings of the same job. A title with one of them is found by all of them.
 const SAME = [
   ['frontend', 'front end'], ['backend', 'back end'], ['fullstack', 'full stack'], ['developer', 'engineer'],
@@ -22,5 +22,28 @@ export function titleFit(typed = '') {
     if (text.includes(exact)) return 2;
     const all = text + SAME.filter((g) => g.some((p) => text.includes(` ${p} `))).flat().join(' ');
     return starts.every((w) => all.includes(w)) ? 1 : 0;
+  };
+}
+
+const tight = (s) => s.replace(/ /g, '');
+// Small words go, unless that leaves nothing to search for, as in AT&T.
+const wordsOf = (typed) => {
+  const all = plain(typed).split(' ').filter(Boolean); const kept = all.filter((w) => !/^(the|jobs?|roles?|careers?|hiring|at|in)$/.test(w));
+  return kept.join('').length < 2 ? all : kept;
+};
+// The same for company names, so "supply6", "Supply 6" and "supply6 jobs" find Supply6. 3 is the whole name, 2 its first words,
+// 1 a looser match that is only worth showing when nothing else was found. "sales" is only a loose match for Salesforce.
+// "supply6 intern" also works: words that are not in the name must be in the job title.
+export function companyFit(typed = '') {
+  const words = wordsOf(typed); const joined = tight(words.join(' '));
+  const splits = words.slice(1).flatMap((_, i) => [[words.slice(0, i + 1), words.slice(i + 1)], [words.slice(i + 1), words.slice(0, i + 1)]])
+    .map(([name, rest]) => [` ${name.join(' ')} `, titleFit(rest.join(' '))]).filter(([, fits]) => fits);
+  return (company = '', title = '') => {
+    const name = ` ${wordsOf(company).join(' ')} `;
+    if (joined.length < 2 || !name.trim()) return 0;
+    if (tight(name) === joined) return 3;
+    if (name.startsWith(` ${words.join(' ')} `)) return 2;
+    if (splits.some(([part, fits]) => name.startsWith(part) && fits(title))) return 1;
+    return name.includes(` ${words.join(' ')} `) || (joined.length > 2 && tight(name).startsWith(joined)) ? 1 : 0;
   };
 }
