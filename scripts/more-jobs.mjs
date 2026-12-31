@@ -1,11 +1,11 @@
 // Joins the paid job lists: gives each job a role and a city, leaves out repeats, and ties startup jobs to their startup.
-import { isProduct, roleOf } from '../src/lib/roles.js';
+import { isProduct, realRole, roleOf } from '../src/lib/roles.js';
 import { domainKey, linkedinKey, matchJobs } from './match.mjs';
 import { merge } from './startup-jobs.mjs';
 import { metroOf } from './tech-jobs.mjs';
 
-// The free AI list files product managers under other roles.
-export const relabel = (j) => (isProduct(j.jobTitle) && j.roleType !== 'AI training and annotation' ? 'Product management' : j.roleType);
+// The free AI list files product managers under other roles, and anything with "AI" in its title under engineering.
+export const relabel = (j) => (isProduct(j.jobTitle) && j.roleType !== 'AI training and annotation' ? 'Product management' : realRole(j.jobTitle, j.roleType));
 const link = (u) => /\/jobs\/view\/(?:.*-)?(\d+)/.exec(u ?? '')?.[1] ?? u;
 const name = (j) => `${j.companyName}|${j.jobTitle}`.toLowerCase();
 

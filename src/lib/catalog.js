@@ -1,8 +1,8 @@
 import { groupOf } from './roles.js';
 export const SITE_NAME = 'Funded & Hiring';
 export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-// Product managers have their own role now. The old name stays in links, only the label changes.
-const LABELS = { 'AI product, consulting and sales': 'AI consulting and sales' };
+// Product managers have their own role now, and AI jobs that are not engineering go here. The old name stays in links, only the label changes.
+const LABELS = { 'AI product, consulting and sales': 'AI specialists, consulting and sales' };
 export const ROLES = [
   ['ML and AI engineer', 'AI and ML engineer jobs'], ['GenAI, LLM and agents', 'GenAI and LLM jobs'],
   ['Data scientist', 'Data scientist jobs'], ['Data and analytics', 'Data and analytics jobs'],
