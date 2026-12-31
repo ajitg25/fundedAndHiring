@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dropRepeats } from './rounds.mjs';
 import { directApply } from './apply.mjs';
 import { markNew } from '../src/lib/fresh.js';
+import { markRounds } from '../src/lib/mail.js';
 import { count, money, month } from '../src/lib/jobs.js';
 import { slug } from '../src/lib/catalog.js';
 import { directories, ycCompanies } from './extras.mjs';
@@ -92,6 +93,9 @@ const group = (keys, least) => {
     .filter((g) => g.startups >= least).sort((a, b) => b.startups - a.startups || a.name.localeCompare(b.name));
 };
 await writeFile(new URL('../src/data/funding.json', import.meta.url), JSON.stringify({ sectors: group((r) => [sectorName(r.sector)], 10), investors: group((r) => [...r.leadInvestors, ...r.investors], 5) }));
+// The emails announce rounds we had not seen before.
+const roundsFile = new URL('../src/data/new-rounds.json', import.meta.url);
+await writeFile(roundsFile, JSON.stringify(markRounds(await readFile(roundsFile, 'utf8').then(JSON.parse, (e) => { if (e.code === 'ENOENT') return null; throw e; }), kept.map(brief), now)));
 console.log({ jobs: jobs.length, more: more.length, cheques: cheques.length });
 // Optional datasets: a missing file means today's download failed, so the page keeps its old data.
 const extra = (n) => read(n).catch((e) => { if (e.code === 'ENOENT') return null; throw e; });

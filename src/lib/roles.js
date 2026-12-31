@@ -8,6 +8,7 @@ export const GROUPS = [
 const GROUP = new Map(GROUPS.flatMap((g) => g.roles.map((r) => [r, g.name])));
 export const groupOf = (role) => GROUP.get(role);
 
+const ML = 'ML and AI engineer';
 const AI = /\b(AI|A\.I\.|ML|MLOps|LLM|GenAI|NLP|machine learning|artificial intelligence|deep learning|data scien\w*|computer vision)\b/i;
 export const isAI = (title) => AI.test(title);
 const PRODUCT = /\bproduct (manager|management|owner|lead|leader|head|director)\b|\b(head|director|vp|vice president|chief)( of|,| -| –)? product\b(?! (marketing|design|engineering|sales|security|support|operations|development))|\bapm\b|^product intern/i;
@@ -18,11 +19,11 @@ const AI_RULES = [[/computer vision/i, 'Computer vision'], [/mlops|ml ops|ai pla
   [/research|applied scientist/i, 'Research and applied scientist'], [/data scien/i, 'Data scientist'], [/annotat|trainer|rater|tutor/i, 'AI training and annotation'],
   [/llm|genai|gen ai|generative|agent/i, 'GenAI, LLM and agents'], [/analyst|analytics|data engineer/i, 'Data and analytics']];
 const AI_BUSINESS = /consult|product|sales|solutions/i;
-export const aiRole = (title) => first(AI_RULES, title) ?? (AI_BUSINESS.test(title) ? 'AI product, consulting and sales' : 'ML and AI engineer');
+export const aiRole = (title) => realRole(title, first(AI_RULES, title) ?? (AI_BUSINESS.test(title) ? 'AI product, consulting and sales' : ML));
 
 // Titles about selling, marketing or hiring stay business jobs, even when they mention cloud or software.
 const NOT_TECH = /\bsales\b|marketing|business develop|recruit|talent|cloud kitchen/i;
-const HARDWARE = [[/mechanical|electrical|electronics|embedded|firmware|hardware|\bcivil\b|avionics|aerospace|mechatronic|robotics|\bpcb\b|\bvlsi\b|structural|propulsion|battery|thermal|\bcnc\b|instrumentation|(design|process|production|quality|site|service|test bench) engineer|manufactur|fabrication|casting|machinist|\bfitter\b|technician|sheet metal|\bnvh\b|\begse\b|\baxle\b|\brf\b|optical|cryogenic|satellite|astrodynamics|vehicle|powertrain|\bcfd\b|\bbrake|dynamics|\buav\b|chemical|\bmaterials\b|space systems|spacecraft|\bfpga\b|\basic\b|\brtl\b|sensor|radar|\bcad\b|solidworks/i, 'Hardware and manufacturing']];
+const HARDWARE = [[/mechanical|electrical|electronics|embedded|firmware|hardware|\bcivil\b|avionics|aerospace|mechatronic|robotics|\bpcb\b|\bvlsi\b|structural|propulsion|battery|thermal|\bcnc\b|instrumentation|(design|process|production|quality|site|service|test bench) engineer|manufactur|fabrication|casting|machinist|\bfitter\b|technician|sheet metal|\bnvh\b|\begse\b|\baxle\b|\brf\b|optical|cryogenic|satellite|astrodynamics|vehicle|powertrain|\bcfd\b|\bbrake|dynamics|\buav\b|chemical|\bmaterials\b|space systems|spacecraft|\bfpga\b|\basic\b|\brtl\b|sensor|radar|\bcad\b|solidworks|(signal|power) integrity|physical design|\banalog\b|\bsilicon\b/i, 'Hardware and manufacturing']];
 const TECH = [
   [/\bandroid\b|\bios\b|flutter|react native|\bmobile (app|dev|engineer|application)/i, 'Mobile'],
   [/front[- ]?end|full[- ]?stack|\breact\b|angular|\bvue\b|\bui (developer|engineer)|web developer|\bmern\b|next\.?js|javascript/i, 'Frontend and full stack'],
@@ -43,9 +44,38 @@ const BUSINESS = [
 ];
 const LAST = [[/engineer|\bcto\b/i, 'Software engineer']];
 
+// "AI" in a title is not enough to make it an AI engineering job: many are for video editors, designers and marketers.
+// These are not engineers, unless the title plainly says so, as in "ML Engineer, Digital Marketing".
+const CRAFT = [
+  [/designer|graphics? artist|motion graphics|\bvfx artist|animator|(ai|ads?|animation|visual) artist|art director|visuali[sz]er/i, 'Design'],
+  [/video (and |& )?(content )?(edit|creat|produc|mak|generator|special|lead|artist)|film ?mak|cinematograph|content (creat|writ|produc|market|mak)|copywrit|(?<!technical )\bwriter\b|\bai creators?\b|\bseo\b|social media|marketer|(digital|performance|brand|growth|product) marketing|marketing (manager|lead|specialist|associate|executive|intern|communication)/i, 'Marketing and growth'],
+  [/recruiter|talent acquisition/i, 'HR and recruiting'],
+];
+const PLAINLY = /\b(AI|ML|machine learning|artificial intelligence|data|applied|software) (engineer|scientist|developer)\b/i;
+const BUILDS = /engineer|developer|programmer|scientist|\bsde\b|\barchitect/i;
+// Engineers of another kind, who work near AI.
+const NEARBY = [
+  [/(security|infosec|appsec) (engineer|software)|security (&|and) governance engineer|penetration|vulnerability/i, 'Security'],
+  [/\bqa\b|\bsdet\b|engineer in test|quality engineer|test(ing)? (automation )?engineer|test automation/i, 'QA and testing'],
+  [/devops|\bsre\b|site reliability/i, 'DevOps and cloud'],
+  [/support engineer/i, 'Customer success'],
+  [/(?<!(data|text) )\bmining|\bconstruction engineer|metocean|manufactur|firmware|\brtl\b|\bfpga\b|(?<!(speech|voice|audio|text) )\bsynthesis|physical design|analog|(verification|emulation) engineer|semiconductor|(signal|power) integrity|hardware engineer/i, 'Hardware and manufacturing'],
+];
+const TEACHES = [[/faculty|teacher|professor|lecturer|instructor|trainer|tutor|mentor|curriculum|annotat|data (collection|associate)|transcript|language specialist|benchmarking|for ai (data )?training/i, 'AI training and annotation']];
+const ML_WORK = /machine learning|deep learning|reinforcement learning|\bML\b|member (of )?technical staff|\b(tech|technical) lead\b|full[- ]?stack|python|(\bAI|artificial intelligence)( \(AI\))? intern/i;
+/** The role a title really belongs to, given the role it was filed under. */
+export function realRole(title, role) {
+  if (groupOf(role) !== 'AI and data' || role === 'AI training and annotation') return role;
+  const craft = PLAINLY.test(title) ? undefined : first(CRAFT, title);
+  if (craft) return craft;
+  if (role !== ML) return role;
+  if (BUILDS.test(title)) return first(NEARBY, title) ?? ML;
+  return first([...TEACHES, ...TECH.filter(([, r]) => ['Security', 'QA and testing', 'Design'].includes(r))], title)
+    ?? (ML_WORK.test(title) ? ML : first(BUSINESS, title) ?? 'AI product, consulting and sales');
+}
 export function roleOf(title) {
   if (isProduct(title)) return 'Product management';
-  if (isAI(title)) return first(AI_RULES, title) ?? (/engineer|developer|\bsde\b/i.test(title) ? 'ML and AI engineer' : first(BUSINESS, title)) ?? aiRole(title);
+  if (isAI(title)) return realRole(title, first(AI_RULES, title) ?? ML);
   const tech = NOT_TECH.test(title) ? undefined : first([...HARDWARE, ...TECH, ...DATA, ...CODE], title);
   return tech ?? first([...BUSINESS, ...LAST], title) ?? 'Other';
 }

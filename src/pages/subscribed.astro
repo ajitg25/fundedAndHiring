@@ -1,0 +1,16 @@
+---
+// The confirmation email links here. The code is after the # so it never reaches a server log.
+import Base from '../layouts/Base.astro';
+---
+<Base noindex title="Confirm your email" description="Confirm that you want new jobs by email.">
+  <section class="wrap page prose"><h1 id="head">Confirming your email</h1><p class="big" id="say" role="status">One moment.</p>
+    <noscript><p>Turn on JavaScript and open the link again to confirm.</p></noscript>
+    <div class="controls"><a class="btn" href="/jobs">See all jobs</a></div></section>
+</Base>
+<script>
+  const head = document.querySelector('#head')!; const say = document.querySelector('#say')!;
+  try {
+    const r = await fetch('/api/confirm', { method: 'POST', body: location.hash.slice(1) }); const { message } = await r.json();
+    head.textContent = r.ok ? 'You are on the list' : 'That did not work'; say.textContent = message;
+  } catch { head.textContent = 'That did not work'; say.textContent = 'Check your connection and open the link again.'; }
+</script>

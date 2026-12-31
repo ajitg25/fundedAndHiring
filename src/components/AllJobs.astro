@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro'; import Finder from './Finder.astro';
+import { everywhere } from '../lib/data.js'; import { search, START } from '../lib/jobs.js';
+// `funded` is the list the page starts with. See functions/_start.js.
+const { funded } = Astro.props;
+const n = everywhere.length.toLocaleString('en-US'); const hits = search(everywhere, { funded: funded ? START : 'all' }); const say = (x: number) => x.toLocaleString('en-US');
+---
+<Base path="/jobs" title="Startup, tech and AI jobs, updated daily" description={`${n} open jobs at funded startups, plus tech, product and AI jobs at other companies. Filter by role, location and funding, then apply.`}>
+  <section class="wrap page"><h1>Startup, tech and AI jobs</h1><p class="sub">{funded ? `${say(hits.length)} open roles at startups that raised in the last 12 months. Change the funding filter to see ${say(everywhere.length - hits.length)} more. New jobs come first.` : `${n} open roles. New jobs come first.`}</p><Finder hits={hits} funded={funded ? START : 'all'} /></section>
+</Base>

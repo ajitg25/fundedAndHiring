@@ -17,6 +17,7 @@ Live at <https://fundedandhiring.pages.dev>
 - `scripts/buzz.mjs` fetches Reddit posts once a day.
 - `scripts/global.mjs` fetches remote AI jobs in other countries once a day.
 - Startup jobs, tech jobs, Reddit posts and jobs in other countries are paid, and share $20 of credits (`CREDITS` in `scripts/budget.mjs`). They stop when it is used up. The `*spend.json` files in `src/data` record every day, and `scripts/credits.mjs` opens a GitHub issue at 75%.
+- Job emails: `functions/api/subscribe.js` saves an address and sends a link, `functions/api/confirm.js` adds the person to the mailing list in Resend, and `scripts/mail.mjs` sends up to 5 new jobs after the daily update. Each person's jobs are filled into their copy, and nobody gets an email without a match. They need `RESEND_API_KEY` in Cloudflare and in the GitHub repository secrets. Without it nothing is sent.
 - `src/lib/fresh.js` decides what gets a Latest tag: jobs and Reddit threads we first downloaded in the last 2 days.
 - `src/pages/share/` draws a share image for every hiring startup, and `src/pages/share.png.js` draws the one for every other page.
 - Astro builds static pages for every city, role and hiring startup.

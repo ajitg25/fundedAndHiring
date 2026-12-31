@@ -57,6 +57,11 @@ jobs:
           git commit -m "Refresh jobs and funding data"
           git pull --rebase origin main
           git push origin HEAD:main
+      - name: Email the newest jobs
+        continue-on-error: true
+        run: npm run mail
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       - name: Tell Bing which pages changed
         continue-on-error: true
         run: npm run indexnow
