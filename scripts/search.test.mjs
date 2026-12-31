@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { search } from '../src/lib/jobs.js';
+import { search, searchWide } from '../src/lib/jobs.js';
 const jobs = (...titles) => titles.map((t, i) => ({ t, c: `C${i}`, r: 'Other', m: 'Pune', p: '2026-12-20', a: 10 }));
 const find = (q, ...titles) => search(jobs(...titles), { q }).map((j) => j.t).sort();
 
@@ -38,4 +38,14 @@ test('the search works together with the other filters, and an empty one changes
   assert.deepEqual(search(list, { q: 'product manager', city: 'Mumbai' }).map((j) => j.c), ['D']);
   assert.equal(search(list, { q: 'product manager', few: '1' }).length, 2);
   for (const q of ['', '   ', undefined, 'jobs']) assert.deepEqual(search(list, { q }), search(list, {}));
+});
+test('funded startups only, every company, and a search no funded startup matches', () => {
+  const f = { usd: 1e6, month: '2026-11' };
+  const list = [{ t: 'Cook', c: 'A', m: 'Pune', p: '2026-12-20', f }, { t: 'Cook', c: 'B', m: 'Pune', p: '2026-12-20' }, { t: 'Cook', c: 'C', n: 'US', p: '2026-12-20' }];
+  const got = (q) => { const { hits, others } = searchWide(list, q); return [hits.map((j) => j.c).sort().join(''), others]; };
+  assert.deepEqual(got({ funded: '1' }), ['A', false]);
+  assert.deepEqual(got({ funded: 'all' }), ['ABC', false]);
+  assert.deepEqual(got({}), ['ABC', false]);
+  assert.deepEqual(got({ funded: '1', city: 'United States' }), ['C', true]);
+  assert.deepEqual(got({ funded: '1', city: 'Canada' }), ['', false]);
 });

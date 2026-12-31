@@ -29,7 +29,7 @@ function order(list) {
   return sorted.sort((a, b) => (a.f ? 0 : 1) - (b.f ? 0 : 1) || turn.get(a) - turn.get(b) || score(b) - score(a));
 }
 const filter = (jobs, q) => jobs.filter((j) => (!q.role || j.r === q.role || groupOf(j.r) === q.role) && (!q.city || place(j, q.city))
-  && (!q.funded || j.f) && (!q.remote || Boolean(j.n) || j.m === 'Remote') && (!q.direct || j.d) && (!q.few || (j.a != null && j.a <= 25))
+  && (!q.funded || q.funded === 'all' || j.f) && (!q.remote || Boolean(j.n) || j.m === 'Remote') && (!q.direct || j.d) && (!q.few || (j.a != null && j.a <= 25))
   && (!q.fresher || ['Internship', 'Entry level'].includes(j.x)));
 // `q.q` is the job title a person typed. Titles with those exact words come first.
 export function search(jobs, q) {
@@ -37,6 +37,13 @@ export function search(jobs, q) {
   if (!fits) return rank(left);
   const scored = left.map((j) => [j, fits(j.t)]);
   return [2, 1].flatMap((n) => rank(scored.filter(([, s]) => s === n).map(([j]) => j)));
+}
+// Funding is not known everywhere, so a search that no funded startup matches shows the other companies instead of nothing.
+export function searchWide(jobs, q) {
+  const hits = search(jobs, q);
+  if (hits.length || !q.funded || q.funded === 'all') return { hits, others: false };
+  const rest = search(jobs, { ...q, funded: 'all' });
+  return { hits: rest, others: rest.length > 0 };
 }
 // Search result descriptions: add each part only while the text stays under 156 characters.
 export const fit = (first, ...parts) => parts.filter(Boolean).reduce((s, p) => (s.length + p.length <= 156 ? s + p : s), first);

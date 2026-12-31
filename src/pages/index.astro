@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro'; import Finder from '../components/Finder.astro';
 import Answers from '../components/Answers.astro'; import { homeAnswers } from '../lib/answers.js'; import { COUNTRIES } from '../lib/countries.js';
-import { everywhere, updated } from '../lib/data.js'; import { rank } from '../lib/jobs.js';
+import { everywhere, updated } from '../lib/data.js'; import { search } from '../lib/jobs.js';
 const answers = homeAnswers({ total: everywhere.length, funded: everywhere.filter((j) => j.f).length, countries: ['India', ...Object.values(COUNTRIES)].sort(), updated });
 ---
 <Base answers={answers} title="Funded & Hiring: jobs at startups that just raised money" description={`${everywhere.length.toLocaleString('en-US')} jobs with apply links, at startups that just raised money and at other tech and AI companies. Free, no login.`}>
   <section class="wrap page front">
-    <h1>The cheque cleared. Now they need people.</h1><p class="sub">Open roles at startups that raised money, plus tech, product and AI jobs at other companies. New jobs come first.</p><p class="fresh"><b>Live job data.</b></p>
-    <Finder hits={rank(everywhere)} /><Answers list={answers} />
+    <h1>The cheque cleared. Now they need people.</h1><p class="sub">Open roles at startups that raised money. New jobs come first. Include other companies to add tech, product and AI jobs, many of them remote.</p><p class="fresh"><b>Live job data.</b></p>
+    <Finder hits={search(everywhere, { funded: '1' })} funded /><Answers list={answers} />
   </section>
 </Base>
