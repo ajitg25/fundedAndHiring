@@ -28,30 +28,48 @@ function order(list) {
   for (const j of sorted) { const n = (seen.get(j.c) ?? 0) + 1; seen.set(j.c, n); turn.set(j, n); }
   return sorted.sort((a, b) => (a.f ? 0 : 1) - (b.f ? 0 : 1) || turn.get(a) - turn.get(b) || score(b) - score(a));
 }
-const filter = (jobs, q) => jobs.filter((j) => (!q.role || j.r === q.role || groupOf(j.r) === q.role) && (!q.city || place(j, q.city))
-  && (!q.funded || q.funded === 'all' || j.f) && (!q.remote || Boolean(j.n) || j.m === 'Remote') && (!q.direct || j.d) && (!q.few || (j.a != null && j.a <= 25))
+// Startups that raised most recently first, one job per company before a second. Companies without known funding come last.
+function byFunding(list, now) {
+  const months = new Map();
+  for (const j of list) if (j.f) { const m = j.f.month ?? ''; months.set(m, [...(months.get(m) ?? []), j]); }
+  return [...[...months.keys()].sort().reverse().flatMap((m) => order(months.get(m))), ...rank(list.filter((j) => !j.f), now)];
+}
+// The funding filter: raised in the last 3, 6 or 12 months, '1' for any known round, or 'all' for every company.
+export const FUNDING = [['3', 'Raised in the last 3 months'], ['6', 'Raised in the last 6 months'], ['12', 'Raised in the last 12 months'], ['1', 'Raised since 2024'], ['all', 'Include other companies']];
+export const START = '12';
+// We know the month of a round, not the day. Counting this month as the first keeps older rounds out.
+export function raisedSince(months, now = Date.now()) {
+  const d = new Date(now); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - months + 1)).toISOString().slice(0, 7);
+}
+const fundedFit = (value) => {
+  if (!value || value === 'all') return () => true;
+  if (!['3', '6', '12'].includes(value)) return (j) => Boolean(j.f);
+  const since = raisedSince(+value); return (j) => (j.f?.month ?? '') >= since;
+};
+const filter = (jobs, q, funded = fundedFit(q.funded)) => jobs.filter((j) => (!q.role || j.r === q.role || groupOf(j.r) === q.role) && (!q.city || place(j, q.city))
+  && funded(j) && (!q.remote || Boolean(j.n) || j.m === 'Remote') && (!q.direct || j.d) && (!q.few || (j.a != null && j.a <= 25))
   && (!q.fresher || ['Internship', 'Entry level'].includes(j.x)));
 // `q.q` is the job title or company a person typed. A whole company name comes first, then exact words in the title,
 // then looser titles, then companies whose name starts with those words. Loose company matches only show when nothing else does.
 function scan(jobs, q) {
   const left = filter(jobs, q); const title = titleFit(q.q);
-  if (!title) return { hits: rank(left), sure: true };
+  const sort = q.sort === 'funding' ? byFunding : rank;
+  if (!title) return { hits: sort(left), sure: true };
   const company = companyFit(q.q);
   const scored = left.map((j) => { const t = title(j.t); const c = company(j.c, j.t); return { j, named: c === 3, tier: c === 3 ? 4 : t === 2 ? 3 : t ? 2 : c === 2 ? 1 : c ? 0 : -1 }; });
-  const pick = (n) => rank(scored.filter((s) => s.tier === n).map((s) => s.j));
-  const hits = [4, 3, 2, 1].flatMap(pick);
+  const pick = (...tiers) => sort(scored.filter((s) => tiers.includes(s.tier)).map((s) => s.j));
+  // Sorted by funding, the date of the round matters more than how well the words fit.
+  const hits = q.sort === 'funding' ? pick(4, 3, 2, 1) : [4, 3, 2, 1].flatMap((n) => pick(n));
   return { hits: hits.length ? hits : pick(0), sure: hits.length > 0, named: scored.some((s) => s.named) };
 }
 export const search = (jobs, q) => scan(jobs, q).hits;
-// Funding is not known everywhere, so a search that no funded startup matches shows every company instead of nothing.
-// So does the exact name of a company that is not one of them. `wider` says why: 'none' or 'name'.
+// A search that finds nothing at recently funded startups tries every funded startup, then every company, instead of showing nothing.
+// So does the exact name of a company that is not in the list. `wider` says how far it went: 'older', 'none' or 'name'.
 export function searchWide(jobs, q) {
-  const got = scan(jobs, q);
-  if (!q.funded || q.funded === 'all' || got.named) return { hits: got.hits, wider: null };
-  const all = scan(jobs, { ...q, funded: 'all' });
-  if (all.named) return { hits: all.hits, wider: 'name' };
-  if (got.hits.length && (got.sure || !all.sure)) return { hits: got.hits, wider: null };
-  return { hits: all.hits, wider: all.hits.length ? 'none' : null };
+  const steps = [...new Set([q.funded || 'all', '1', 'all'])]; if (steps[0] === 'all') steps.length = 1;
+  const got = steps.map((funded) => scan(jobs, { ...q, funded }));
+  const at = [(g) => g.named, (g) => g.hits.length && g.sure, (g) => g.hits.length].map((ok) => got.findIndex(ok)).find((i) => i >= 0) ?? 0;
+  return { hits: got[at].hits, wider: at === 0 ? null : steps[at] === '1' ? 'older' : got[at].named ? 'name' : 'none' };
 }
 // Search result descriptions: add each part only while the text stays under 156 characters.
 export const fit = (first, ...parts) => parts.filter(Boolean).reduce((s, p) => (s.length + p.length <= 156 ? s + p : s), first);

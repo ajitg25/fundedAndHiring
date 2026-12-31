@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { search, searchWide } from '../src/lib/jobs.js';
+import { raisedSince, search, searchWide } from '../src/lib/jobs.js';
 const jobs = (...titles) => titles.map((t, i) => ({ t, c: `C${i}`, r: 'Other', m: 'Pune', p: '2026-12-20', a: 10 }));
 const find = (q, ...titles) => search(jobs(...titles), { q }).map((j) => j.t).sort();
 
@@ -69,4 +69,27 @@ test('the exact name of a company without known funding is not hidden by the fun
   const wide = (q) => { const { hits, wider } = searchWide(list, { q, funded: '1' }); return [hits.map((j) => j.c).sort().join(','), wider]; };
   assert.deepEqual(who('google', list), ['Google', 'Acme']);
   assert.deepEqual([wide('google'), wide('citi'), wide('citify'), wide('ads')], [['Acme,Google', 'name'], ['Citi', 'name'], ['Citify', null], ['Acme', null]]);
+});
+const monthsAgo = (n) => raisedSince(n + 1);
+test('a funding period counts whole months, across a new year too', () => {
+  assert.deepEqual([3, 6, 12].map((n) => raisedSince(n, '2026-12-31T23:00:00Z')), ['2026-10', '2026-07', '2026-01']);
+  assert.deepEqual([3, 12].map((n) => raisedSince(n, '2027-01-01T00:00:00Z')), ['2026-11', '2026-02']);
+});
+test('jobs can be limited to startups that raised recently', () => {
+  const list = [[0, 'Now'], [2, 'Two'], [3, 'Three'], [6, 'Six'], [12, 'Year']].map(([n, c]) => at(c, 'Cook', { f: { usd: 1, month: monthsAgo(n) } })).concat(at('Unknown'));
+  const got = (funded) => search(list, { funded }).map((j) => j.c).sort().join();
+  assert.deepEqual(['3', '6', '12', '1'].map(got), ['Now,Two', 'Now,Three,Two', 'Now,Six,Three,Two', 'Now,Six,Three,Two,Year']);
+  assert.equal(search(list, { funded: 'all' }).length, 6);
+});
+test('newest funding first, one job per company before a second, unknown funding last', () => {
+  const f = (n) => ({ f: { usd: 1, month: monthsAgo(n) } });
+  const list = [at('Old', 'Sales Lead', f(9)), at('Unknown', 'Sales Lead'), at('New', 'Head of Sales', f(1)), at('New', 'Sales Lead', f(1)), at('Also', 'Sales Lead', f(1))];
+  const got = search(list, { sort: 'funding' }).map((j) => j.c);
+  assert.deepEqual([got.slice(0, 2).sort(), got.slice(2)], [['Also', 'New'], ['New', 'Old', 'Unknown']]);
+  assert.deepEqual(search(list, { sort: 'funding', q: 'sales' }).map((j) => j.c), got);
+});
+test('a search with no recent match looks further back, then at every company, and says so', () => {
+  const list = [at('Fresh', 'Cook', { f: { usd: 1, month: monthsAgo(1) } }), at('Older', 'Pilot', { f: { usd: 1, month: monthsAgo(15) } }), at('Big', 'Nurse')];
+  const wide = (q) => { const { hits, wider } = searchWide(list, { q, funded: '3' }); return [hits.map((j) => j.c).join(), wider]; };
+  assert.deepEqual(['cook', 'pilot', 'older', 'nurse', 'big', 'zzz'].map(wide), [['Fresh', null], ['Older', 'older'], ['Older', 'older'], ['Big', 'none'], ['Big', 'name'], ['', null]]);
 });

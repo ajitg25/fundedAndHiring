@@ -8,7 +8,7 @@ const list = p.kind === 'both' ? '' : (p.kind === 'city' ? top('r') : top('m')).
 const near = combos.filter((c: any) => c.slug !== p.slug && (p.kind === 'city' ? c.city === p.name : p.kind === 'role' ? c.role === p.name : c.city === p.city || c.role === p.role)).slice(0, 14);
 const employers = [...new Set(hits.map((j: any) => j.c))].slice(0, 3).join(', ');
 const funded = new Set(hits.filter((j) => j.f).map((j) => j.c)).size; const direct = hits.filter((j) => j.d).length;
-const intro = `${count(hits.length, 'open role')}, ${direct.toLocaleString('en-US')} with a direct apply link.${funded ? ` ${count(funded, 'recently funded startup')} hiring.` : ''}`;
+const intro = `${count(hits.length, 'open role')}, ${direct.toLocaleString('en-US')} with a direct apply link.${funded ? ` ${count(funded, 'funded startup')} hiring.` : ''}`;
 const answers = jobAnswers(p, hits, { links: new Map(combos.map((c: any) => [`${c.role}|${c.city}`, `/jobs/${c.slug}`])), companies: new Set(companies.map((c: any) => c.slug)) });
 ---
 <Base answers={answers} title={p.title} description={fit(`${p.title}: ${intro}`, ` Hiring now: ${employers}.`, ' Free to browse, no login needed.', ' Updated daily.')} crumbs={[['Jobs', '/jobs']]} noindex={!listed(p)}>

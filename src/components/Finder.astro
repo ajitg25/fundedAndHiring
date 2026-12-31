@@ -2,18 +2,18 @@
 import JobRow from './JobRow.astro';
 import { CITIES, roleLabel } from '../lib/catalog.js';
 import { GROUPS } from '../lib/roles.js';
-import { count } from '../lib/jobs.js';
+import { count, FUNDING } from '../lib/jobs.js';
 import { COUNTRIES } from '../lib/countries.js';
-const { hits, role = '', city = '', remote = '', funded = false } = Astro.props;
+const { hits, role = '', city = '', remote = '', funded = 'all' } = Astro.props;
 const countries = ['India', ...Object.values(COUNTRIES)].sort();
-const who = [['1', 'Funded since 2024'], ['all', 'Include other companies']];
 const ticks = [['direct', 'Direct apply link'], ['few', '25 or fewer applicants'], ['fresher', 'Entry level'], ['remote', 'Remote']];
 ---
 <form id="finder" role="search">
   <label class="wide">Search by job title or company<input type="search" name="q" placeholder="e.g. product manager, or a startup's name" autocomplete="off" enterkeyhint="search" maxlength="80" /></label>
-  <label>Role<select name="role"><option value="">Any role</option>{GROUPS.map((g) => <optgroup label={g.name}><option value={g.name} selected={g.name === role}>All {g.name.replace(/^[A-Z](?=[a-z])/, (l) => l.toLowerCase())}</option>{g.roles.map((r) => <option value={r} selected={r === role}>{roleLabel(r)}</option>)}</optgroup>)}</select></label>
-  <label>Location<select name="city"><option value="">Anywhere</option><optgroup label="Countries">{countries.map((c) => <option value={c} selected={c === city}>{c}</option>)}</optgroup><optgroup label="Cities in India">{CITIES.filter((c) => c.name !== 'Remote').map((c) => <option value={c.name} selected={c.name === city}>{c.name}</option>)}</optgroup></select></label>
-  <fieldset><legend>Companies</legend>{who.map(([v, t]) => <label class="tick"><input type="radio" name="funded" value={v} checked={(v === '1') === funded} /><span>{t}</span></label>)}</fieldset>
+  <label class="half">Role<select name="role"><option value="">Any role</option>{GROUPS.map((g) => <optgroup label={g.name}><option value={g.name} selected={g.name === role}>All {g.name.replace(/^[A-Z](?=[a-z])/, (l) => l.toLowerCase())}</option>{g.roles.map((r) => <option value={r} selected={r === role}>{roleLabel(r)}</option>)}</optgroup>)}</select></label>
+  <label class="half">Location<select name="city"><option value="">Anywhere</option><optgroup label="Countries">{countries.map((c) => <option value={c} selected={c === city}>{c}</option>)}</optgroup><optgroup label="Cities in India">{CITIES.filter((c) => c.name !== 'Remote').map((c) => <option value={c.name} selected={c.name === city}>{c.name}</option>)}</optgroup></select></label>
+  <label>Funding<select name="funded">{FUNDING.map(([v, t]) => <option value={v} selected={v === funded}>{t}</option>)}</select></label>
+  <label>Sort by<select name="sort"><option value="">Latest jobs</option><option value="funding">Newest funding</option></select></label>
   <fieldset><legend>Only show</legend>{ticks.map(([n, t]) => <label class="tick"><input type="checkbox" name={n} value="1" checked={n === 'remote' && Boolean(remote)} /><span>{t}</span></label>)}</fieldset>
 </form>
 <div class="bar"><p id="status" role="status">{count(hits.length, 'job')}, latest first</p><button id="share-jobs" class="btn text">Share this list</button></div>
