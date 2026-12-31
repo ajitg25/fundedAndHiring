@@ -6,12 +6,12 @@ import Base from '../layouts/Base.astro'; import { COFFEE_URL, X_URL } from '../
   ['Does it cost anything?', 'No. There is no login and no fee. If anyone asks you to pay for a job listed here, do not pay, and tell me.'],
 ];
 ---
-<Base title="Help and contact" description={`Request a feature on X, or email me to report a wrong job or funding detail, add your startup, or ask how the site works.`}>
+<Base title="Help and contact" description={`Request a feature, or email me to report a wrong job or funding detail, add your startup, or ask how the site works.`}>
   <section class="wrap page prose"><h1>Help and contact</h1>
-    <p class="big">I'm Ajit, and I run this site. Want a new feature? Send me a DM on X. For anything else, email me.</p>
-    <div class="controls"><a class="btn" href={X_URL} target="_blank" rel="noopener">Request a feature on X</a><a class="btn line" href="mailto:ajitg131@gmail.com">ajitg131@gmail.com</a></div>
+    <p class="big">I'm Ajit, and I run this site. Want a new feature? Send me a message. For anything else, email me.</p>
+    <div class="controls"><a class="btn" href={X_URL} target="_blank" rel="noopener">Request a feature</a><a class="btn line" href="mailto:ajitg131@gmail.com">ajitg131@gmail.com</a></div>
     <h2>Common questions</h2>
-    <dl><dt>How do I request a feature?</dt><dd>Open <a href={X_URL} target="_blank" rel="noopener">my X profile</a>, tap the message icon and tell me what you need. No X account? Email me.</dd>{faqs.map(([q, a]) => <><dt>{q}</dt><dd>{a}</dd></>)}</dl>
+    <dl><dt>How do I request a feature?</dt><dd>Open <a href={X_URL} target="_blank" rel="noopener">my profile</a>, tap the message icon and tell me what you need. You can also email me.</dd>{faqs.map(([q, a]) => <><dt>{q}</dt><dd>{a}</dd></>)}</dl>
     <p>The site is free for everyone. If it helped you, you can <a href={COFFEE_URL} target="_blank" rel="noopener">buy me a coffee</a>.</p>
     <p>Want to know how jobs are matched and ranked? Read <a href="/about">how it works</a>.</p>
   </section>

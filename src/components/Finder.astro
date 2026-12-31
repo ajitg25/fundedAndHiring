@@ -19,5 +19,5 @@ const ticks = [['direct', 'Direct apply link'], ['few', '25 or fewer applicants'
 </form>
 <div class="bar"><p id="status" role="status">{count(hits.length, 'job')}, latest first</p><button id="share-jobs" class="btn text">Share this list</button></div>
 <ol id="results">{hits.slice(0, 20).map((j: any) => <JobRow j={j} />)}</ol><button id="more" class="btn line" hidden={hits.length <= 20}>Show 20 more</button>
-<p class="wish"><b>Missing something?</b> <a href={X_URL} target="_blank" rel="noopener">Request a feature: DM me on X</a></p>
+<p class="wish"><b>Missing something?</b> <a href={X_URL} target="_blank" rel="noopener">Request a feature</a></p>
 <script>import '../scripts/finder.js';</script>
