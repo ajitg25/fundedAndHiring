@@ -1,5 +1,5 @@
 // The few Resend calls we need. Used by the website's functions and by scripts/mail.mjs.
-export const FROM = 'Funded & Hiring <jobs@ajitgupta.online>';
+export const FROM = 'Funded & Hiring <fundedandhiring@ajitgupta.online>';
 // Resend sends one email to a whole list, so there is one list for each choice of roles. Its name holds that choice.
 export const listName = (often, codes) => `FH ${often}: ${codes.join()}`;
 export const readName = (name) => { const [, often, codes] = /^FH (daily|weekly): ([a-z0-9,-]+)$/.exec(name) ?? []; return often ? { often, codes: codes.split(',') } : null; };
