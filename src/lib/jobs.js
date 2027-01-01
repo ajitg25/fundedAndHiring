@@ -46,8 +46,10 @@ const fundedFit = (value) => {
   if (!['3', '6', '12'].includes(value)) return (j) => Boolean(j.f);
   const since = raisedSince(+value); return (j) => (j.f?.month ?? '') >= since;
 };
-const filter = (jobs, q, funded = fundedFit(q.funded)) => jobs.filter((j) => (!q.role || j.r === q.role || groupOf(j.r) === q.role) && (!q.city || place(j, q.city))
-  && funded(j) && (!q.remote || Boolean(j.n) || j.m === 'Remote') && (!q.direct || j.d) && (!q.few || (j.a != null && j.a <= 25))
+// A role or location can be one value or several. A job has to match any one of them.
+const several = (v) => [v ?? []].flat().filter(Boolean);
+const filter = (jobs, q, funded = fundedFit(q.funded), roles = several(q.role), places = several(q.city)) => jobs.filter((j) => (!roles.length || roles.includes(j.r) || roles.includes(groupOf(j.r)))
+  && (!places.length || places.some((p) => place(j, p))) && funded(j) && (!q.remote || Boolean(j.n) || j.m === 'Remote') && (!q.direct || j.d) && (!q.few || (j.a != null && j.a <= 25))
   && (!q.fresher || ['Internship', 'Entry level'].includes(j.x)));
 // `q.q` is the job title or company a person typed. A whole company name comes first, then exact words in the title,
 // then looser titles, then companies whose name starts with those words. Loose company matches only show when nothing else does.

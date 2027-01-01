@@ -93,3 +93,14 @@ test('a search with no recent match looks further back, then at every company, a
   const wide = (q) => { const { hits, wider } = searchWide(list, { q, funded: '3' }); return [hits.map((j) => j.c).join(), wider]; };
   assert.deepEqual(['cook', 'pilot', 'older', 'nurse', 'big', 'zzz'].map(wide), [['Fresh', null], ['Older', 'older'], ['Older', 'older'], ['Big', 'none'], ['Big', 'name'], ['', null]]);
 });
+test('several roles and several locations can be chosen at once', () => {
+  const list = [at('A', 'x', { r: 'Design' }), at('B', 'x', { r: 'Marketing and growth', m: 'Mumbai' }), at('C', 'x', { r: 'Data scientist', m: 'Chennai' }), at('D', 'x', { r: 'Design', m: undefined, n: 'US' })];
+  const got = (q) => search(list, q).map((j) => j.c).sort().join('');
+  assert.equal(got({ role: ['Design', 'Marketing and growth'] }), 'ABD');
+  assert.equal(got({ role: ['AI and data', 'Marketing and growth'] }), 'BC');
+  assert.equal(got({ city: ['Pune', 'United States'] }), 'AD');
+  assert.equal(got({ city: ['India', 'Pune'] }), 'ABC');
+  assert.equal(got({ role: ['Design', 'Data scientist'], city: ['Chennai', 'Pune'] }), 'AC');
+  assert.equal(got({ role: 'Design', city: 'Pune' }), 'A');
+  for (const none of ['', undefined, [], ['']]) assert.equal(got({ role: none, city: none }), 'ABCD');
+});

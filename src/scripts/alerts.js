@@ -8,8 +8,8 @@ function count() {
   for (const r of roles) r.disabled = !r.checked && n >= most;
 }
 const open = () => {
-  // Start with the role they are already looking at.
-  if (!chosen().length) { const now = roles.find((r) => r.dataset.role === $('#finder [name=role]').value); if (now) now.checked = true; }
+  // Start with the roles they are already looking at.
+  if (!chosen().length) { const now = [...document.querySelectorAll('#finder [name=role]:checked')].map((r) => r.value); for (const r of roles.filter((r) => now.includes(r.dataset.role)).slice(0, most)) r.checked = true; }
   count(); box.showModal(); email.focus();
   const first = roles.find((r) => r.checked); if (first) first.closest('.roles').scrollTop = first.closest('label').offsetTop - 40;
 };
@@ -33,7 +33,7 @@ form.addEventListener('submit', async (e) => {
   if (!chosen().length) { tell('Choose at least one role.', true); roles[0].focus(); return; }
   send.disabled = true; tell('Sending...');
   try {
-    const r = await fetch('/api/subscribe', { method: 'POST', body: JSON.stringify({ email: email.value, often: form.elements.often.value, roles: chosen(), list: location.search.slice(1) }) });
+    const r = await fetch('/api/subscribe', { method: 'POST', body: JSON.stringify({ email: email.value, often: form.elements.often.value, roles: chosen(), list: location.search.length <= 300 ? location.search.slice(1) : '' }) });
     const { message } = await r.json(); tell(message, !r.ok);
     if (r.ok) { $('.ask', form).hidden = true; send.hidden = true; hush(); }
   } catch { tell('That did not work. Check your connection and try again.', true); }

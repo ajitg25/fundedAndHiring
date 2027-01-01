@@ -1,5 +1,6 @@
 import { isLatest } from '../lib/fresh.js';
 import { abroad, applicants, count, posted, raised, searchWide } from '../lib/jobs.js';
+import { showPicks } from './pick.js';
 import { $, applyLinks, el, share } from './ui.js';
 const form = $('#finder'); const results = $('#results'); const status = $('#status'); const more = $('#more');
 const WIDER = { older: 'No startup that raised that recently matches. Raised since 2024: ', none: 'No funded startups match. From other companies: ', name: 'That company is not on our funded list. From every company: ' };
@@ -19,7 +20,8 @@ function row(j) {
   const title = el('strong', '', j.t); if (isLatest(j)) title.append(' ', el('b', 'latest', 'Latest'));
   main.append(title, company, facts); li.append(main, applyLinks(j.d, j.u, j.t, j.src)); return li;
 }
-const query = () => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
+const filled = () => [...new FormData(form)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v);
+const query = () => { const list = filled(); const all = (name) => list.filter(([k]) => k === name).map(([, v]) => v); return { ...Object.fromEntries(list), role: all('role'), city: all('city') }; };
 async function find() {
   const mine = ++run; const q = query(); let jobs;
   status.textContent = 'Finding jobs...';
@@ -31,7 +33,7 @@ async function find() {
   return hits.length;
 }
 const typed = form.elements.q; let wait; let last;
-const address = () => String(new URLSearchParams(query()));
+const address = () => String(new URLSearchParams(filled()));
 // Leaving the search box fires "change" too. Without a new search the list stays as it is, so a click on a job still lands.
 function update() {
   clearTimeout(wait); const now = address(); if (now === last) return;
@@ -53,8 +55,8 @@ if (fields.some((f) => params.has(f.name))) {
   if (params.get('city') === 'Remote') { params.delete('city'); params.set('remote', '1'); }
   // Links from before funded startups became the default have no "funded" in them and showed every company.
   if (!params.has('funded')) params.set('funded', 'all');
-  for (const f of fields) { if (f.type === 'checkbox') f.checked = params.has(f.name); else f.value = params.get(f.name) ?? ''; }
+  for (const f of fields) { if (f.type === 'checkbox') f.checked = params.getAll(f.name).includes(f.value); else f.value = params.get(f.name) ?? ''; }
   if (!form.elements.funded.value) form.elements.funded.value = 'all'; if (!form.elements.sort.value) form.elements.sort.value = '';
-  find();
+  showPicks(); find();
 }
 last = address();

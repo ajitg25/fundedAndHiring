@@ -1,0 +1,14 @@
+---
+// A dropdown where several choices can be ticked. src/scripts/pick.js keeps the text on the button right.
+const { label, name, none, many, groups, value = '' } = Astro.props;
+const now = groups.flatMap((g: any) => g.items).find(([v]: string[]) => value && v === value)?.[1] ?? none;
+---
+<div class="pick half" data-none={none} data-many={many}>
+  <span id={`${name}-label`}>{label}</span>
+  <details name="pick"><summary aria-labelledby={`${name}-label ${name}-now`}><span id={`${name}-now`}>{now}</span></summary>
+    <div class="pick-box">
+      <div class="pick-list">{groups.map((g: any) => <div role="group" aria-label={g.name}><p>{g.name}</p>{g.items.map(([v, text, whole]: any) => <label class="opt"><input type="checkbox" name={name} value={v} checked={v === value} data-whole={whole} />{text}</label>)}</div>)}</div>
+      <div class="pick-end"><button type="button" data-clear>Clear</button><button type="button" data-done>Done</button></div>
+    </div>
+  </details>
+</div>
