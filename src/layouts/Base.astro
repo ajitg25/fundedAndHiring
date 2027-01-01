@@ -1,6 +1,6 @@
 ---
 import '../styles/site.css';
-import { SITE_NAME, CITIES, ROLES, REPO_URL, COFFEE_URL, X_URL } from '../lib/catalog.js';
+import { SITE_NAME, SITE_ALSO, CITIES, ROLES, REPO_URL, COFFEE_URL, X_URL } from '../lib/catalog.js';
 import { record, updatedIso } from '../lib/data.js';
 import { faq } from '../lib/answers.js';
 const { title, description, crumbs = [], noindex = false, answers = [], items = [], entity, image: picture = '/share.png?v=2', path: known } = Astro.props;
@@ -9,7 +9,7 @@ const { title, description, crumbs = [], noindex = false, answers = [], items = 
 const path = known ?? (Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/(.)\/$/, '$1') || '/');
 const canonical = new URL(path, Astro.site).href;
 const full = path === '/' || title.length > 47 ? title : `${title} | ${SITE_NAME}`;
-const ld = path === '/' ? { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: SITE_NAME, url: canonical }, { '@type': 'Organization', name: SITE_NAME, url: canonical, description: 'Jobs at startups that just raised money, plus tech, product and AI jobs at other companies.', logo: new URL('/icon.png', Astro.site).href, sameAs: [REPO_URL], contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: new URL('/contact', Astro.site).href } }] }
+const ld = path === '/' ? { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: SITE_NAME, alternateName: SITE_ALSO, url: canonical }, { '@type': 'Organization', name: SITE_NAME, url: canonical, description: 'Jobs at startups that just raised money, plus tech, product and AI jobs at other companies.', logo: new URL('/icon.png', Astro.site).href, sameAs: [REPO_URL], contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: new URL('/contact', Astro.site).href } }] }
   : { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...crumbs, [title, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(p, Astro.site).href })) };
 const image = new URL(picture, Astro.site).href;
 const author = { '@type': 'Organization', name: SITE_NAME, url: new URL('/', Astro.site).href };

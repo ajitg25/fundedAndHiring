@@ -1,5 +1,7 @@
 import { groupOf } from './roles.js';
 export const SITE_NAME = 'Funded & Hiring';
+// Other names Google may show, best first. Without our own address last, it can fall back to the host's name: "Cloudflare".
+export const SITE_ALSO = ['Funded and Hiring', 'fundedandhiring.pages.dev'];
 export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Product managers have their own role now, and AI jobs that are not engineering go here. The old name stays in links, only the label changes.
 const LABELS = { 'AI product, consulting and sales': 'AI specialists, consulting and sales' };
